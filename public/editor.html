@@ -3,8 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <title>RF Assign — Editor</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<!-- CDN styles load async: on a venue network that can't reach them the page
+     must still render instantly (system fonts, blank icons) instead of hanging -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" media="print" onload="this.media='all'">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
@@ -22,7 +24,7 @@ body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--t
 .app-title{font-size:14px;font-weight:700}
 .ws-pill{display:flex;align-items:center;gap:6px;padding:3px 10px;border-radius:100px;font-size:11px;font-weight:600;background:var(--s2);border:1px solid var(--border);color:var(--text-mid)}
 .ws-dot{width:7px;height:7px;border-radius:50%;background:#444;transition:background 0.3s}
-.ws-dot.on{background:var(--green)}.ws-dot.err{background:var(--red)}
+.ws-dot.on{background:var(--green)}.ws-dot.err{background:var(--red)}.ws-dot.warn{background:var(--amber)}
 .hdr-right{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .btn{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:var(--radius);border:1px solid var(--border-mid);background:var(--s2);color:var(--text);cursor:pointer;font-size:12px;font-family:inherit;font-weight:500}
 .btn:hover{background:var(--s3)}
@@ -516,32 +518,60 @@ function toast(msg,color='#4ade80'){
   setTimeout(()=>{el.style.opacity='0';setTimeout(()=>el.remove(),300)},2500);
 }
 let _lastPushAt=0;
-function push(){if(ws&&ws.readyState===WebSocket.OPEN){ws.send(JSON.stringify({type:'update',payload:state}));_lastPushAt=Date.now();}}
+function push(){
+  _lastPushAt=Date.now();
+  if(ws&&ws.readyState===WebSocket.OPEN){ws.send(JSON.stringify({type:'update',payload:state}));return;}
+  // WebSocket blocked/down (some venue networks) — REST still syncs everything
+  fetch('/api/state',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(state)}).catch(()=>{});
+}
 
-// ── WebSocket ──────────────────────────────────────────────────────────────────
+// ── WebSocket (with HTTP-polling fallback for networks that block WS) ─────────
+function applyIncomingState(payload){
+  const firstLoad = !state;
+  // Stale-echo guard: a broadcast built just before the server processed
+  // our own push can cross it in flight and arrive right after — applying
+  // it would revert the edit we just made (this scattered typed mic labels
+  // onto the wrong rows). Right after pushing, WE are the newest writer,
+  // so skip echoes in that window; the next broadcast carries our edit.
+  if(!firstLoad && Date.now()-_lastPushAt<1200) return;
+  state=payload;
+  syncPoolFromState();
+  render();
+  // On first connect, pre-load tags and check PCO auth
+  if(firstLoad) { preloadTagsPool(); checkPCOAuth(); }
+}
+
+let _wsUp=false,_pollTimer=null;
+function startPolling(){
+  if(_pollTimer)return;
+  const dot=document.getElementById('ws-dot'),lbl=document.getElementById('ws-lbl');
+  const poll=async()=>{
+    try{
+      const s=await fetch('/api/state').then(r=>r.json());
+      applyIncomingState(s);
+      if(!_wsUp){dot.className='ws-dot warn';lbl.textContent='Live (polling)';}
+    }catch(e){
+      if(!_wsUp){dot.className='ws-dot err';lbl.textContent='No connection';}
+    }
+  };
+  poll();
+  _pollTimer=setInterval(poll,3000);
+}
+function stopPolling(){if(_pollTimer){clearInterval(_pollTimer);_pollTimer=null;}}
+
 function connect(){
   const proto=location.protocol==='https:'?'wss':'ws';
   ws=new WebSocket(`${proto}://${location.host}`);
   const dot=document.getElementById('ws-dot'),lbl=document.getElementById('ws-lbl');
-  ws.onopen=()=>{dot.className='ws-dot on';lbl.textContent='Live'};
-  ws.onclose=()=>{dot.className='ws-dot err';lbl.textContent='Reconnecting…';setTimeout(connect,2000)};
+  // If the socket hasn't opened quickly, poll over plain HTTP so the page
+  // is usable — WS keeps retrying and takes over the moment it connects
+  const slow=setTimeout(()=>{if(!_wsUp)startPolling();},3000);
+  ws.onopen=()=>{_wsUp=true;clearTimeout(slow);stopPolling();dot.className='ws-dot on';lbl.textContent='Live'};
+  ws.onclose=()=>{_wsUp=false;clearTimeout(slow);dot.className='ws-dot err';lbl.textContent='Reconnecting…';startPolling();setTimeout(connect,2000)};
   ws.onerror=()=>{dot.className='ws-dot err'};
   ws.onmessage=(e)=>{
     const msg=JSON.parse(e.data);
-    if(msg.type==='state'){
-      const firstLoad = !state;
-      // Stale-echo guard: a broadcast built just before the server processed
-      // our own push can cross it in flight and arrive right after — applying
-      // it would revert the edit we just made (this scattered typed mic labels
-      // onto the wrong rows). Right after pushing, WE are the newest writer,
-      // so skip echoes in that window; the next broadcast carries our edit.
-      if(!firstLoad && Date.now()-_lastPushAt<1200) return;
-      state=msg.payload;
-      syncPoolFromState();
-      render();
-      // On first connect, pre-load tags and check PCO auth
-      if(firstLoad) { preloadTagsPool(); checkPCOAuth(); }
-    }
+    if(msg.type==='state')applyIncomingState(msg.payload);
     if(msg.type==='playlist')handlePlaylist(msg.payload);
     if(msg.type==='went_live'){
       toast(`<i class="ti ti-broadcast"></i> Now live: ${esc(msg.payload.name)}`);
@@ -1042,9 +1072,11 @@ async function loadConnectInfo() {
           <button class="btn" style="padding:3px 9px;font-size:11px" data-copy="${esc(base)}/display" onclick="navigator.clipboard.writeText(this.dataset.copy);toast('Copied')">Copy</button>
         </div>
       </div>`;
-    let out = row(`http://${info.hostname}:${info.port}`, 'Stable address (recommended)');
-    (info.ips||[]).forEach(ip => out += row(`http://${ip}:${info.port}`, 'Network IP'));
-    out += `<div style="font-size:10px;color:var(--text-dim)">Open on any device on the same network — changes sync live to every screen. For a fixed numeric IP, set a DHCP reservation for this Mac in your router.</div>`;
+    // Numeric IP first — .local (mDNS) often fails on Android and some Windows
+    let out = '';
+    (info.ips||[]).forEach(ip => out += row(`http://${ip}:${info.port}`, 'Network IP — most reliable'));
+    out += row(`http://${info.hostname}:${info.port}`, 'Stable .local address — may not work on Android/Windows');
+    out += `<div style="font-size:10px;color:var(--text-dim)">Open on any device on the same network — changes sync live to every screen. If a device won't load the page, use the numeric IP; set a DHCP reservation for this Mac in your router to keep it fixed.</div>`;
     el.innerHTML = out;
   } catch(e) { el.textContent = 'Unavailable'; }
 }

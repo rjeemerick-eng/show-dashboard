@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <title>RF Assign — Display</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<!-- async so a blocked CDN can't stall the board; system fonts stand in -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 :root {
@@ -132,6 +133,7 @@ html, body {
 .ws-dot { width: 6px; height: 6px; border-radius: 50%; background: #2a2a2a; transition: background 0.3s; }
 .ws-dot.on  { background: var(--green); }
 .ws-dot.err { background: var(--red); }
+.ws-dot.warn { background: var(--amber); }
 </style>
 </head>
 <body>
@@ -395,13 +397,34 @@ function render(s){
   document.getElementById('footer-stats').textContent=`${s.serviceName||'Sunday service'} · ${activeIem} IEMs · ${activeProd} crew`;
 }
 
+// HTTP-polling fallback: if the WebSocket can't connect on this network the
+// board still shows live-ish data (3s refresh) instead of hanging on Connecting…
+let _wsUp=false,_pollTimer=null;
+function startPolling(){
+  if(_pollTimer)return;
+  const dot=document.getElementById('ws-dot'),lbl=document.getElementById('ws-lbl');
+  const poll=async()=>{
+    try{
+      const s=await fetch('/api/state').then(r=>r.json());
+      render(s);
+      if(!_wsUp){dot.className='ws-dot warn';lbl.textContent='Live (polling)';}
+    }catch(e){
+      if(!_wsUp){dot.className='ws-dot err';lbl.textContent='No connection';}
+    }
+  };
+  poll();
+  _pollTimer=setInterval(poll,3000);
+}
+function stopPolling(){if(_pollTimer){clearInterval(_pollTimer);_pollTimer=null;}}
+
 function connect(){
   const proto=location.protocol==='https:'?'wss':'ws';
   const ws=new WebSocket(`${proto}://${location.host}`);
   const dot=document.getElementById('ws-dot');
   const lbl=document.getElementById('ws-lbl');
-  ws.onopen  =()=>{dot.className='ws-dot on';lbl.textContent='Live';};
-  ws.onclose =()=>{dot.className='ws-dot err';lbl.textContent='Reconnecting…';setTimeout(connect,2000);};
+  const slow=setTimeout(()=>{if(!_wsUp)startPolling();},3000);
+  ws.onopen  =()=>{_wsUp=true;clearTimeout(slow);stopPolling();dot.className='ws-dot on';lbl.textContent='Live';};
+  ws.onclose =()=>{_wsUp=false;clearTimeout(slow);dot.className='ws-dot err';lbl.textContent='Reconnecting…';startPolling();setTimeout(connect,2000);};
   ws.onerror =()=>{dot.className='ws-dot err';};
   ws.onmessage=(e)=>{
     const msg=JSON.parse(e.data);

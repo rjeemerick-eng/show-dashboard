@@ -51,6 +51,41 @@ function createEditorWindow() {
   editorWin.on('closed', function() { editorWin = null; });
 }
 
+// Focus-or-create: these must work whether or not the window is open, so the
+// Window menu and tray can always bring Editor/Board back after a close
+function openEditorWindow() {
+  if (editorWin) { if (editorWin.isMinimized()) editorWin.restore(); editorWin.show(); editorWin.focus(); }
+  else createEditorWindow();
+}
+function openDisplayWindow() {
+  if (displayWin) { if (displayWin.isMinimized()) displayWin.restore(); displayWin.show(); displayWin.focus(); }
+  else createDisplayWindow();
+}
+
+// Application menu: the default Electron Window menu only lists OPEN windows,
+// so a closed Editor/Board was unreachable from the menu bar. These entries
+// are always there and reopen the window if needed. editMenu also restores
+// Cmd+C/V/X in the windows.
+function buildAppMenu() {
+  Menu.setApplicationMenu(Menu.buildFromTemplate([
+    { role: 'appMenu' },
+    { role: 'editMenu' },
+    { role: 'viewMenu' },
+    {
+      label: 'Window',
+      submenu: [
+        { label: 'Editor',        accelerator: 'CmdOrCtrl+1', click: openEditorWindow },
+        { label: 'Display Board', accelerator: 'CmdOrCtrl+2', click: openDisplayWindow },
+        { type: 'separator' },
+        { role: 'minimize' },
+        { role: 'zoom' },
+        { type: 'separator' },
+        { role: 'front' }
+      ]
+    }
+  ]));
+}
+
 function createTray() {
   var icon = nativeImage.createEmpty();
   tray = new Tray(icon);
@@ -58,8 +93,8 @@ function createTray() {
   tray.setContextMenu(Menu.buildFromTemplate([
     { label: 'RF Assign', enabled: false },
     { type: 'separator' },
-    { label: 'Open Display', click: function() { if(displayWin) displayWin.focus(); else createDisplayWindow(); } },
-    { label: 'Open Editor',  click: function() { if(editorWin)  editorWin.focus();  else createEditorWindow(); } },
+    { label: 'Open Display', click: openDisplayWindow },
+    { label: 'Open Editor',  click: openEditorWindow },
     { type: 'separator' },
     { label: 'Open in Browser', submenu: [
       { label: 'Display', click: function() { shell.openExternal('http://localhost:' + SERVER_PORT + '/display'); } },
@@ -70,7 +105,7 @@ function createTray() {
     { type: 'separator' },
     { label: 'Quit', click: function() { app.quit(); } }
   ]));
-  tray.on('click', function() { if(editorWin) editorWin.focus(); else createEditorWindow(); });
+  tray.on('click', openEditorWindow);
 }
 
 function inject(code) {
@@ -191,7 +226,8 @@ function setupAutoUpdater() {
       tray.setContextMenu(Menu.buildFromTemplate([
         { label: 'Update v' + info.version + ' ready — click to install', click: function() { autoUpdater.quitAndInstall(); } },
         { type: 'separator' },
-        { label: 'Open Editor', click: function() { if(editorWin) editorWin.focus(); else createEditorWindow(); } },
+        { label: 'Open Display', click: openDisplayWindow },
+        { label: 'Open Editor',  click: openEditorWindow },
         { type: 'separator' },
         { label: 'Quit', click: function() { app.quit(); } }
       ]));
@@ -208,6 +244,7 @@ function setupAutoUpdater() {
 }
 
 app.whenReady().then(function() {
+  buildAppMenu();
   startServer();
   waitForServer(function(ready) {
     if (!ready) { console.error('[App] Server did not start'); return; }
@@ -219,5 +256,5 @@ app.whenReady().then(function() {
 });
 
 app.on('window-all-closed', function(e) { e.preventDefault(); });
-app.on('second-instance', function() { if(editorWin){ editorWin.restore(); editorWin.focus(); } else createEditorWindow(); });
+app.on('second-instance', openEditorWindow);
 app.on('activate', function() { if(!editorWin) createEditorWindow(); });
