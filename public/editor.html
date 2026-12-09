@@ -369,7 +369,7 @@ body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--t
         <div style="font-size:11px;color:var(--text-dim);margin-bottom:8px">Default slots live on each person's profile — the <i class="ti ti-tag"></i> tag button on any board row saves that person's current slot here.</div>
         <div id="add-person-form" style="display:none;background:var(--s3);border:1px solid var(--border-mid);border-radius:8px;padding:10px;margin-bottom:8px">
           <div class="field-row two" style="margin-bottom:6px">
-            <div class="pf"><label>Full name (match PCO)</label><input type="text" id="pp-name" placeholder="e.g. Ruben Mundo"></div>
+            <div class="pf"><label>Full name (match PCO)</label><input type="text" id="pp-name" placeholder="e.g. Marcus Webb"></div>
             <div class="pf"><label>Photo URL</label><input type="text" id="pp-photo" placeholder="https://…"></div>
           </div>
           <div class="field-row two" style="margin-bottom:6px">
@@ -560,7 +560,7 @@ const PCO_POS_MAP=[
 let state=null, ws=null;
 const DEMO_MODE=new URLSearchParams(location.search).get('demo')==='1';
 function demoState(){
-  const names=[['Luke Alcantara','Drums',80,'01 RF','486.125'],['Ruben Mundo','Bass',65,'02 RF','486.375'],['Felipe','Guitar',35,'03 RF','487.125'],['Anna','Keys',80,'04 RF','487.375'],['Katharina','Vox 1',65,'05 RF','488.125'],['Giessy','Vox 2',null,'06 RF','488.375']];
+  const names=[['Marcus Webb','Drums',80,'01 RF','486.125'],['Felix Grant','Bass',65,'02 RF','486.375'],['Nina Okafor','Guitar',35,'03 RF','487.125'],['Theo Ramirez','Keys',80,'04 RF','487.375'],['Ivy Castellanos','Vox 1',65,'05 RF','488.125'],['Sasha Bellamy','Vox 2',null,'06 RF','488.375']];
   const iems=Array.from({length:14},(_,i)=>{
     const d=names[i];
     return {id:'demo_i'+i,ch:i+1,role:d?d[1]:'',name:d?d[0]:'',photo:'',status:d?'active':'na',bat:d?d[2]:null,wwbName:d?d[3]:'',freq:d?d[4]:'',mix:''};
@@ -570,15 +570,15 @@ function demoState(){
     iems,
     mics:iems.map((c,i)=>({...c,id:'demo_m'+i})),
     prod:[
-      {id:'demo_p1',position:'foh',role:'FOH',name:'Ruben Mundo',status:'active',photo:'',note:''},
-      {id:'demo_p2',position:'mon',role:'Monitors',name:'Felipe',status:'active',photo:'',note:''},
-      {id:'demo_p3',position:'stage',role:'Stage Manager',name:'Anna',status:'active',photo:'',note:''}
+      {id:'demo_p1',position:'foh',role:'FOH',name:'Marcus Osei',status:'active',photo:'',note:''},
+      {id:'demo_p2',position:'mon',role:'Monitors',name:'Lena Vogel',status:'active',photo:'',note:''},
+      {id:'demo_p3',position:'stage',role:'Stage Manager',name:'Danny Cho',status:'active',photo:'',note:''}
     ],
     talkMics:[
-      {id:'demo_t1',ch:'RF9',name:'Pastor Mike',note:'Headset after welcome',type:'Headset',status:'active',bat:80,wwbName:'RF 09',freq:'506.125',photo:''},
-      {id:'demo_t2',ch:'RF10',name:'Tim T',note:'Handheld',type:'Handheld',status:'active',bat:65,wwbName:'RF 10',freq:'506.375',photo:''},
+      {id:'demo_t1',ch:'RF9',name:'Pastor Dave',note:'Headset after welcome',type:'Headset',status:'active',bat:80,wwbName:'RF 09',freq:'506.125',photo:''},
+      {id:'demo_t2',ch:'RF10',name:'Cole Barrett',note:'Handheld',type:'Handheld',status:'active',bat:65,wwbName:'RF 10',freq:'506.375',photo:''},
       {id:'demo_t3',ch:'RF11',name:'Host',note:'Pass to pastor',type:'Handheld',status:'active',bat:35,wwbName:'RF 11',freq:'507.125',photo:''},
-      {id:'demo_t4',ch:'RF12',name:'Becky Johnson',note:'TRC headset',type:'Headset',status:'active',bat:null,wwbName:'RF 12',freq:'507.375',photo:''},
+      {id:'demo_t4',ch:'RF12',name:'Vera Kowalski',note:'TRC headset',type:'Headset',status:'active',bat:null,wwbName:'RF 12',freq:'507.375',photo:''},
       {id:'demo_t5',ch:'RF13',name:'Backup',note:'Stage right',type:'Handheld',status:'active',bat:null,wwbName:'RF 13',freq:'508.125',photo:''}
     ],
     roster:names.map(d=>({name:d[0],photo:'',position:d[1],teamName:'DEMO'})),
@@ -758,6 +758,7 @@ function cancelQuickAdd() {
   _pendingAssign = null;
 }
 async function confirmQuickAdd() {
+  if(DEMO_MODE){toast('Demo preview is read-only','#7eb8f5');return;}
   const name = document.getElementById('quick-add-name').value.trim();
   if (!name) return;
   const pa = _pendingAssign;
@@ -983,6 +984,7 @@ function savePositionTemplate() {
 }
 
 function applyPositionConfig() {
+  if(DEMO_MODE){toast('Demo preview is read-only','#7eb8f5');return;}
   if (!confirm('This will replace all current positions and clear all names. Continue?')) return;
   state.iems = posConfig.iems.map((s,i) => ({id:'i'+(i+1),ch:i+1,role:s.role,name:'',photo:'',status:'na',bat:null,mix:'',freq:''}));
   state.mics = posConfig.iems.map((s,i) => ({id:'m'+(i+1),ch:i+1,role:s.role,name:'',photo:'',status:'na',bat:null,type:'Belt pack',freq:''}));
@@ -1144,6 +1146,7 @@ async function addScannedShure(i) {
   setTimeout(refreshShureStatus, 2500);
 }
 async function saveShureDevices() {
+  if(DEMO_MODE){toast('Demo preview is read-only','#7eb8f5');return;}
   const valid = shureDevs.filter(d=>d.ip);
   const r = await fetch('/api/shure-devices',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(valid)}).then(r=>r.json());
   if (r.ok) { toast('<i class="ti ti-antenna"></i> Polling ' + r.count + ' receiver' + (r.count===1?'':'s')); setTimeout(refreshShureStatus, 2500); }
@@ -1241,6 +1244,7 @@ function addAutoPull(){
   renderAutoPullList();
 }
 async function saveAutoPullSchedule(){
+  if(DEMO_MODE){toast('Demo preview is read-only','#7eb8f5');return;}
   for(const s of autoPulls){
     if(s.enabled&&!s.typeId){toast('Every enabled schedule needs a service type','#f59e0b');return;}
   }
@@ -1286,6 +1290,7 @@ async function exportData() {
 }
 
 async function importData(input) {
+  if(DEMO_MODE){toast('Demo preview is read-only','#7eb8f5');return;}
   const file = input.files[0];
   if (!file) return;
   const result = document.getElementById('import-result');
@@ -1392,6 +1397,7 @@ function editPerson(id) {
 }
 
 async function savePerson() {
+  if(DEMO_MODE){toast('Demo preview is read-only','#7eb8f5');return;}
   const name = document.getElementById('pp-name').value.trim();
   if (!name) { toast('Enter a name', '#f59e0b'); return; }
   const iemVal = document.getElementById('pp-iem').value;
@@ -1441,6 +1447,7 @@ function showAddRule() {
 }
 
 async function saveRule() {
+  if(DEMO_MODE){toast('Demo preview is read-only','#7eb8f5');return;}
   const ifPerson = document.getElementById('rule-if-person').value;
   const thenPerson = document.getElementById('rule-then-person').value;
   const thenType = document.getElementById('rule-then-type').value;
@@ -1484,20 +1491,34 @@ async function applyConflictRules() {
 let rightTab='prod'; // which list the right editor column shows
 function setRightTab(t){rightTab=t;render();}
 function switchEditorView(view){
+  const cur=document.querySelector('.editor-nav-btn.active')?.dataset.editorView;
   document.querySelectorAll('.editor-nav-btn').forEach(btn=>btn.classList.toggle('active',btn.dataset.editorView===view));
+  const ensureOpen=(pid)=>{
+    const el=document.getElementById(pid);
+    if(el&&!el.classList.contains('open')) togglePanel(pid); // togglePanel also closes the others + syncs nav
+    else syncEditorNav();
+  };
   if(view==='assignments'){
     document.querySelectorAll('.panel.open').forEach(panel=>panel.classList.remove('open'));
+    syncEditorNav();
     return;
   }
-  if(view==='playlist'){togglePanel('playlist-panel');return;}
-  if(view==='schedules'){togglePanel('settings-panel');setTab('integrations');return;}
+  // Clicking the already-active view closes its panel and falls back to assignments
+  if(view===cur){
+    if(view==='playlist') togglePanel('playlist-panel');
+    else togglePanel('settings-panel');
+    return;
+  }
+  if(view==='playlist'){ensureOpen('playlist-panel');return;}
+  if(view==='schedules'){ensureOpen('settings-panel');setTab('integrations');syncEditorNav();return;}
   if(view==='devices'){
-    togglePanel('settings-panel');
+    ensureOpen('settings-panel');
     setTab('integrations');
+    syncEditorNav();
     setTimeout(()=>document.getElementById('shure-list')?.scrollIntoView({block:'nearest'}),0);
     return;
   }
-  if(view==='settings'){togglePanel('settings-panel');setTab('integrations');}
+  if(view==='settings'){ensureOpen('settings-panel');setTab('integrations');syncEditorNav();}
 }
 // Never rebuild the lists while someone is typing in them — live battery
 // broadcasts arrive every ~2s and would wipe the half-typed input. The
@@ -1953,6 +1974,20 @@ function togglePanel(id){
   if(id==='settings-panel'&&document.getElementById('settings-panel').classList.contains('open')){
     checkPCOAuth(); loadTags(); loadPeoplePanel(); loadRulesPanel(); loadSettingsPanel(); renderPositionConfig(); loadShurePanel(); syncBoardViewControls(); loadAutoPullPanel();
   }
+  syncEditorNav();
+}
+
+// Keep the top nav highlight in step with whichever panel is actually open —
+// panels can also be opened/closed from header buttons, not just the nav.
+function syncEditorNav(){
+  const settingsViews=['schedules','devices','settings'];
+  let view='assignments';
+  if(document.getElementById('playlist-panel')?.classList.contains('open')) view='playlist';
+  else if(document.getElementById('settings-panel')?.classList.contains('open')){
+    const cur=document.querySelector('.editor-nav-btn.active')?.dataset.editorView;
+    view=settingsViews.includes(cur)?cur:'settings';
+  }
+  document.querySelectorAll('.editor-nav-btn').forEach(btn=>btn.classList.toggle('active',btn.dataset.editorView===view));
 }
 
 async function checkPCOAuth(){
@@ -1979,6 +2014,7 @@ async function checkPCOAuth(){
 }
 
 async function savePCOCredentials(){
+  if(DEMO_MODE){toast('Demo preview is read-only','#7eb8f5');return;}
   const appId = (document.getElementById('pco-cred-appid-s')?.value || '').trim();
   const token = (document.getElementById('pco-cred-token-s')?.value || '').trim();
   if(!appId||!token){toast('Enter both App ID and token','#f59e0b');return;}
@@ -2193,6 +2229,7 @@ async function autoSaveAndGoLive(name){
 
 // ── Quick tag from row ─────────────────────────────────────────────────────────
 async function quickTag(type,id){
+  if(DEMO_MODE){toast('Demo preview is read-only','#7eb8f5');return;}
   const arr=arrFor(type);
   const ch=arr.find(c=>c.id===id);
   if(!ch||!ch.name){toast('Add a name first','#f59e0b');return}
@@ -2286,6 +2323,7 @@ function hideSaveForm() {
   document.getElementById('pl-save-form').style.display = 'none';
 }
 async function doSaveService() {
+  if(DEMO_MODE){toast('Demo preview is read-only','#7eb8f5');return;}
   const name = document.getElementById('pl-save-name').value.trim();
   if (!name) return;
   hideSaveForm();

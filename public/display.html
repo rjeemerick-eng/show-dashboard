@@ -196,6 +196,32 @@ html, body {
 </div>
 <script>
 const COLORS=['#378ADD','#1D9E75','#D85A30','#7F77DD','#BA7517','#D4537E','#639922','#E24B4A','#0F6E56','#534AB7','#993C1D','#854F0B'];
+const DEMO_MODE=new URLSearchParams(location.search).get('demo')==='1';
+function demoState(){
+  const names=[['Marcus Webb','Drums',80,'01 RF','486.125'],['Felix Grant','Bass',65,'02 RF','486.375'],['Nina Okafor','Guitar',35,'03 RF','487.125'],['Theo Ramirez','Keys',80,'04 RF','487.375'],['Ivy Castellanos','Vox 1',65,'05 RF','488.125'],['Sasha Bellamy','Vox 2',null,'06 RF','488.375']];
+  const iems=Array.from({length:14},(_,i)=>{
+    const d=names[i];
+    return {id:'demo_i'+i,ch:i+1,role:d?d[1]:'',name:d?d[0]:'',photo:'',status:d?'active':'na',bat:d?d[2]:null,wwbName:d?d[3]:'',freq:d?d[4]:''};
+  });
+  const mics=iems.map((c,i)=>({...c,id:'demo_m'+i}));
+  return {
+    serviceName:'Sunday Service',
+    iems, mics,
+    prod:[
+      {id:'demo_p1',position:'foh',role:'FOH',name:'Marcus Osei',status:'active',photo:''},
+      {id:'demo_p2',position:'mon',role:'Monitors',name:'Lena Vogel',status:'active',photo:''},
+      {id:'demo_p3',position:'stage',role:'Stage Manager',name:'Danny Cho',status:'active',photo:''}
+    ],
+    talkMics:[
+      {id:'demo_t1',ch:'RF9',name:'Pastor Dave',note:'Headset after welcome',status:'active',bat:80,wwbName:'RF 09',freq:'506.125'},
+      {id:'demo_t2',ch:'RF10',name:'Cole Barrett',note:'Handheld',status:'active',bat:65,wwbName:'RF 10',freq:'506.375'},
+      {id:'demo_t3',ch:'RF11',name:'Host',note:'Pass to pastor',status:'active',bat:35,wwbName:'RF 11',freq:'507.125'},
+      {id:'demo_t4',ch:'RF12',name:'Vera Kowalski',note:'TRC headset',status:'active',bat:null,wwbName:'RF 12',freq:'507.375'},
+      {id:'demo_t5',ch:'RF13',name:'Backup',note:'Stage right',status:'active',bat:null,wwbName:'RF 13',freq:'508.125'}
+    ],
+    view:{split:50,rightZone:'mics',clockUrl:'demo'}
+  };
+}
 const PROD_POS={
   cg:    {label:'CG',            color:'#7F77DD'},
   cam:   {label:'Camera',        color:'#1D9E75'},
@@ -210,6 +236,12 @@ const PROD_POS={
 function esc(s){ return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function initials(n){ if(!n||!n.trim())return '?'; const p=n.trim().split(' '); return p.length>1?(p[0][0]+p[p.length-1][0]).toUpperCase():p[0].slice(0,2).toUpperCase(); }
 function colorFor(n){ let h=0; for(const c of(n||'?'))h=c.charCodeAt(0)+((h<<5)-h); return COLORS[Math.abs(h)%COLORS.length]; }
+function rfMeta(ch){
+  const label=ch.wwbName?String(ch.wwbName):'';
+  const freq=ch.freq!=null&&String(ch.freq).trim()?String(ch.freq).replace(/\s*MHz$/i,'')+' MHz':'';
+  if(!label&&!freq)return '';
+  return '<div class="wwb-name">'+esc(label)+(label&&freq?' · ':'')+esc(freq)+'</div>';
+}
 
 function tick(){
   const now=new Date();
@@ -226,7 +258,7 @@ function makeIemRow(ch,mic){
   // Battery/labels come from whichever slot the wireless channel is mapped to —
   // usually the paired MIC slot, since IEM packs have no return channel
   const bat=(ch.bat!=null)?ch.bat:(mic&&mic.bat!=null?mic.bat:null);
-  const wwb=ch.wwbName||(mic&&mic.wwbName)||'';
+  const rfSource=(ch.wwbName||ch.freq!=null)?ch:(mic||ch);
   const dotCls=!hasName?'off':(bat!==null&&bat<30)?'warn':'on';
   const col=colorFor(ch.name||ch.role);
   const av=hasName
@@ -239,7 +271,7 @@ function makeIemRow(ch,mic){
     ? `<div class="bat ${bat<20?'bat-red':bat<40?'bat-amber':'bat-green'}"><span class="bat-body"><span class="bat-fill" style="width:${Math.max(6,bat)}%"></span></span>${bat}%</div>`
     : `<div></div>`;
   return `<div class="person-row iem-row${on?'':' na'}">
-    <div class="pack-num">${wwb?`<div>${ch.ch}</div><div class="wwb-name">${esc(wwb)}</div>`:ch.ch}</div>
+    <div class="pack-num"><div>${esc(ch.ch)}</div>${rfMeta(rfSource)}</div>
     ${avatarEl}
     <div class="cell-name" style="color:var(--text);font-weight:900">${esc(ch.name)||'—'}</div>
     <div class="cell-role" style="color:var(--text-mid);font-weight:700"><div class="s-dot ${dotCls}"></div>${esc(ch.role)}</div>
@@ -302,7 +334,7 @@ function renderTalkMics(list){
       ?`<div class="bat ${bat<20?'bat-red':bat<40?'bat-amber':'bat-green'}"><span class="bat-body"><span class="bat-fill" style="width:${Math.max(6,bat)}%"></span></span>${bat}%</div>`
       :'<div></div>';
     return `<div class="person-row${on?'':' na'}" style="${TALK_GRID}">
-      <div class="pack-num" style="font-size:13px">${esc(rfLbl)}${c.wwbName?`<div class="wwb-name">${esc(c.wwbName)}</div>`:''}</div>
+      <div class="pack-num" style="font-size:13px">${esc(rfLbl)}${rfMeta(c)}</div>
       <div class="cell-name" style="color:var(--text);font-weight:900">${esc(c.name)||''}</div>
       <div class="cell-name" style="font-weight:700">${esc(c.note||'')}</div>
       ${batEl}
@@ -338,6 +370,12 @@ function ensureClock(v){
   const zone=document.getElementById('clock-zone');
   if(!zone)return;
   let url=((v&&v.clockUrl)||'').trim();
+  if(DEMO_MODE&&url==='demo'){
+    if(_clockUrl===url)return;
+    _clockUrl=url;
+    zone.innerHTML='<div style="height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid var(--border-mid);background:rgba(255,255,255,0.015)"><div style="font-size:10px;letter-spacing:0.18em;color:var(--text-dim);font-weight:800;text-transform:uppercase;margin-bottom:10px">Stage clock</div><div style="font-size:clamp(42px,8vw,110px);font-weight:300;letter-spacing:-0.04em;font-variant-numeric:tabular-nums">12:45</div></div>';
+    return;
+  }
   if(url&&!/^https?:\/\//i.test(url))url=''; // http(s) only — never javascript: etc.
   if(url===_clockUrl)return;
   _clockUrl=url;
@@ -439,7 +477,11 @@ function connect(){
     }
   };
 }
-connect();
+if(DEMO_MODE){
+  render(demoState());
+  document.getElementById('ws-dot').className='ws-dot on';
+  document.getElementById('ws-lbl').textContent='Demo preview';
+}else connect();
 </script>
 </body>
 </html>
