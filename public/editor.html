@@ -228,7 +228,7 @@ body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--t
           <div class="set-title" style="margin-bottom:0">Automatic weekly pulls</div>
           <button class="btn" style="padding:3px 8px;font-size:11px" onclick="addAutoPull()"><i class="ti ti-plus"></i> Add schedule</button>
         </div>
-        <div style="font-size:11px;color:var(--text-dim);margin-bottom:10px">Each schedule pulls the next upcoming plan for its own service type on its own rhythm — every week, or a specific week of the month ("1st of month" + Tuesday = the first Tuesday). It builds the board, saves it as a service named after the plan date, and optionally goes live. Two schedules on the same type act as pull + refresh. If the Mac is asleep at a scheduled time it runs as soon as the app is back up.</div>
+        <div style="font-size:11px;color:var(--text-dim);margin-bottom:10px">Each schedule pulls the next upcoming plan for its own service type on its own rhythm — every week, or a specific week of the month ("1st of month" + Tuesday = the first Tuesday). It saves each event to the playlist with its service type and date. The live board stays untouched; use Go live in the playlist when ready. Repeated pulls refresh that same saved event unless it is already live. If the Mac is asleep at a scheduled time it runs as soon as the app is back up.</div>
         <div id="ap-list" style="margin-bottom:10px"></div>
         <button class="btn success" onclick="saveAutoPullSchedule()"><i class="ti ti-check"></i> Save schedules</button>
       </div>
@@ -1119,8 +1119,7 @@ function renderAutoPullList(){
           <select onchange="autoPulls[${i}].day=parseInt(this.value)">${dayOpts}</select></div>
         <div class="pf" style="width:92px"><label>Time</label>
           <input type="time" value="${esc(s.time||'09:00')}" onchange="autoPulls[${i}].time=this.value"></div>
-        <div class="pf" style="width:130px"><label>Board</label>
-          <select onchange="autoPulls[${i}].goLive=this.value==='1'"><option value="1"${s.goLive!==false?' selected':''}>Go live</option><option value="0"${s.goLive===false?' selected':''}>Just save</option></select></div>
+        <div style="padding:6px;font-size:11px;color:var(--text-mid)">Save to playlist</div>
         <button class="btn" style="padding:6px 10px;font-size:11px" data-id="${esc(s.id)}" onclick="runAutoPullNow(this.dataset.id)" title="Run this pull now"><i class="ti ti-player-play"></i></button>
         <button onclick="autoPulls.splice(${i},1);renderAutoPullList()" title="Remove schedule" style="padding:6px 10px;border-radius:5px;border:1px solid rgba(239,68,68,0.4);background:rgba(239,68,68,0.1);color:#f87171;cursor:pointer;font-size:11px">×</button>
       </div>
@@ -1129,7 +1128,7 @@ function renderAutoPullList(){
   }).join('');
 }
 function addAutoPull(){
-  autoPulls.push({id:'ap_'+Date.now(),enabled:true,typeId:'',typeName:'',week:'every',day:4,time:'09:00',goLive:true});
+  autoPulls.push({id:'ap_'+Date.now(),enabled:true,typeId:'',typeName:'',week:'every',day:4,time:'09:00',goLive:false});
   renderAutoPullList();
 }
 async function saveAutoPullSchedule(){

@@ -859,7 +859,7 @@ app.get('/api/playlist/:id/preview', (req, res) => {
 // "Wednesday Night" pulls Monday, ...). Each fires weekly, pulls that type's
 // next upcoming plan, builds the board exactly like a manual editor load
 // (tags first, then auto-classification, then conflict rules), saves it as a
-// playlist entry named after the plan date, and optionally goes live with it.
+// playlist entry named after the service type and plan date. Never switches live.
 // Two schedules on the same type act as pull-then-refresh: re-pulls update
 // the same playlist entry.
 const AUTOPULL_FILE = path.join(DATA_DIR, 'autopull.json');
@@ -873,11 +873,12 @@ function loadAutoPull() {
     else if (data && typeof data === 'object' && (data.typeId || data.enabled)) {
       // migrate the old single-schedule format
       autoPulls = [{ id: 'ap_1', enabled: !!data.enabled, typeId: data.typeId || '', typeName: data.typeName || '',
-        day: data.day ?? 4, time: data.time || '09:00', goLive: data.goLive !== false,
+        day: data.day ?? 4, time: data.time || '09:00', goLive: false,
         lastRun: data.lastRun || 0, lastResult: data.lastResult || '' }];
       saveAutoPull();
       console.log('[AutoPull] Migrated single schedule to schedule list');
     }
+    autoPulls.forEach(s => { s.goLive = false; });
   } catch(e) { console.error('[AutoPull] Load error:', e.message); }
 }
 function saveAutoPull() {
@@ -996,25 +997,29 @@ async function runAutoPull(sched, trigger) {
       if (items && items.data) ros = items.data.map(it => ({ type: (it.attributes.item_type || 'item').toLowerCase(), title: it.attributes.title || '', length: it.attributes.length || 0 }));
     } catch(e) { /* run of show is optional */ }
     const st = buildWeekState(planName, roster, ros);
-    // Upsert the playlist entry by name — re-pulls update, never duplicate
-    let svc = playlist.find(s => s.name === planName);
-    if (svc) svc.state = st;
-    else { svc = { id: 'svc_' + Date.now(), name: planName, createdAt: new Date().toISOString(), state: st }; playlist.push(svc); }
-    if (sched.goLive) {
-      state = carryTalkMics(normalizeState(JSON.parse(JSON.stringify(svc.state))));
-      state.serviceName = svc.name;
-      activeServiceId = svc.id;
-      saveStateSoon();
-      broadcast({ type: 'state', payload: state });
-      broadcast({ type: 'went_live', payload: { id: svc.id, name: svc.name } });
+    // PCO IDs keep distinct events apart even when their date labels match.
+    const pcoSource = { typeId: String(sched.typeId), planId: String(plan.id) };
+    const serviceName = `${sched.typeName || 'PCO service'} — ${planName}`;
+    st.serviceName = serviceName;
+    let svc = playlist.find(s => s.pcoSource &&
+      s.pcoSource.typeId === pcoSource.typeId && s.pcoSource.planId === pcoSource.planId);
+    const preservedLive = !!svc && svc.id === activeServiceId;
+    // Never refresh a live snapshot: that would also replace it after restart.
+    if (svc && !preservedLive) { svc.state = st; svc.name = serviceName; }
+    else if (!svc) {
+      svc = { id: 'svc_' + require('crypto').randomUUID(), name: serviceName,
+        createdAt: new Date().toISOString(), state: st, pcoSource };
+      playlist.push(svc);
     }
+    // Scheduled pulls and Run now only prepare playlist entries. Going live
+    // remains an explicit action in the playlist, regardless of legacy config.
     savePlaylist();
     broadcast({ type: 'playlist', payload: playlistSummary() });
     sched.lastRun = Date.now();
-    sched.lastResult = `OK ${new Date().toLocaleString()} — "${planName}", ${roster.length} people (${trigger})`;
+    sched.lastResult = `OK ${new Date().toLocaleString()} — "${serviceName}", ${roster.length} people (${trigger}; ${preservedLive ? 'already live, preserved' : 'saved to playlist'})`;
     saveAutoPull();
     console.log(`[AutoPull] ${sched.typeName || sched.id}:`, sched.lastResult);
-    return { ok: true, name: planName, people: roster.length, live: !!sched.goLive };
+    return { ok: true, name: planName, people: roster.length, live: false, preservedLive };
   } catch(e) {
     return fail(e.message);
   }
@@ -1112,7 +1117,7 @@ app.post('/api/autopull', (req, res) => {
       day: Math.min(6, Math.max(0, parseInt(b.day) || 0)),
       week: ['every', '1', '2', '3', '4', 'last'].includes(b.week) ? b.week : 'every',
       time: /^\d{2}:\d{2}$/.test(b.time) ? b.time : '09:00',
-      goLive: b.goLive !== false,
+      goLive: false,
       // run history survives edits to the same schedule
       lastRun: prev ? prev.lastRun : 0,
       lastResult: prev ? prev.lastResult : ''
