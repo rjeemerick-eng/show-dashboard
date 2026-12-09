@@ -26,6 +26,10 @@ body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--t
 .ws-dot{width:7px;height:7px;border-radius:50%;background:#444;transition:background 0.3s}
 .ws-dot.on{background:var(--green)}.ws-dot.err{background:var(--red)}.ws-dot.warn{background:var(--amber)}
 .hdr-right{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.editor-nav{display:flex;align-items:center;gap:2px;margin-left:4px}
+.editor-nav-btn{border:0;border-bottom:2px solid transparent;background:transparent;color:var(--text-mid);padding:7px 9px 6px;font:600 10px/1 'Inter',system-ui,sans-serif;cursor:pointer}
+.editor-nav-btn:hover{color:var(--text)}
+.editor-nav-btn.active{border-bottom-color:var(--green);color:var(--text)}
 .btn{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:var(--radius);border:1px solid var(--border-mid);background:var(--s2);color:var(--text);cursor:pointer;font-size:12px;font-family:inherit;font-weight:500}
 .btn:hover{background:var(--s3)}
 .btn.on{background:rgba(55,138,221,0.18);border-color:rgba(55,138,221,0.45);color:#7eb8f5}
@@ -45,10 +49,29 @@ body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--t
 .field-row.three{grid-template-columns:1fr 1fr 1fr}
 .field-row.four{grid-template-columns:1fr 1fr 1fr 1fr}
 
-/* Main layout */
-.main{flex:1;overflow:hidden;display:grid;grid-template-columns:1fr 1px 1fr;min-height:0}
+/* Editor shell */
+.live-banner{display:flex;align-items:center;gap:8px;padding:7px 16px;background:rgba(34,197,94,0.10);border-bottom:1px solid rgba(34,197,94,0.25);font-size:11px;flex-shrink:0}
+.live-banner-label{font-size:10px;font-weight:800;letter-spacing:.08em;color:#4ade80}
+.live-banner-text{font-weight:600;color:var(--text)}
+.live-banner .btn{margin-left:auto;padding:4px 9px;font-size:10px}
+.main{flex:1;overflow:hidden;display:grid;grid-template-columns:190px minmax(260px,1fr) 1px minmax(260px,1fr);gap:10px;padding:10px 12px 0;min-height:0}
+.service-sidebar{display:flex;flex-direction:column;min-height:0;padding:7px 4px 10px;background:var(--surface);border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.sidebar-title{padding:3px 9px 9px;font-size:9px;font-weight:800;letter-spacing:.14em;color:var(--text-dim)}
+.sidebar-list{flex:1;min-height:0;overflow:auto;padding:0 4px}
+.sidebar-item{display:block;width:100%;margin-bottom:5px;padding:8px 9px;border:1px solid transparent;border-radius:7px;background:transparent;color:var(--text);text-align:left;cursor:pointer;font:inherit}
+.sidebar-item:hover{background:var(--s2);border-color:var(--border-mid)}
+.sidebar-item.live{background:rgba(34,197,94,.10);border-color:rgba(34,197,94,.35)}
+.sidebar-item-title{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sidebar-item-title span:last-child{overflow:hidden;text-overflow:ellipsis}
+.sidebar-item-meta{margin-top:3px;font-size:9px;color:var(--text-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sidebar-dot{width:6px;height:6px;border-radius:50%;background:var(--green);flex-shrink:0}
+.sidebar-add{margin:8px 4px 0;padding:6px 8px;border:1px solid var(--border-mid);border-radius:6px;background:transparent;color:var(--text-mid);font:500 10px inherit;cursor:pointer}
+.sidebar-add:hover{background:var(--s2);color:var(--text)}
 .col-div{background:var(--border-mid)}
-.col{display:flex;flex-direction:column;overflow:hidden;min-height:0}
+.col{display:flex;flex-direction:column;overflow:hidden;min-height:0;background:var(--surface);border:1px solid var(--border);border-radius:8px}
+.editor-stage-clock{margin:8px;padding:10px 12px;border:1px solid var(--border-mid);border-radius:7px;background:var(--s2);flex-shrink:0}
+.editor-stage-clock-title{font-size:9px;font-weight:800;letter-spacing:.14em;color:var(--text-mid)}
+.editor-stage-clock-value{margin-top:5px;text-align:center;font-size:34px;line-height:1;font-weight:700;letter-spacing:.02em;color:#f5f2e9;font-variant-numeric:tabular-nums}
 
 /* Column header */
 .col-hdr{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;border-bottom:1px solid var(--border-mid);flex-shrink:0}
@@ -65,6 +88,9 @@ body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--t
 .set-tab-btn.active{background:var(--s3);border-color:var(--border-mid);color:var(--text)}
 .assign-row{display:grid;align-items:center;padding:6px 12px;border-bottom:1px solid var(--border);gap:8px}
 .assign-row>*{min-width:0}
+.table-head{display:grid;align-items:center;padding:5px 12px;border-bottom:1px solid var(--border-mid);gap:8px;color:var(--text-dim);font-size:8px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;flex-shrink:0}
+.table-head span:last-child{text-align:right}
+.talk-table-head{grid-template-columns:80px 1fr 1fr 48px}
 .row-select{min-width:0;max-width:100%}
 .assign-row:hover{background:rgba(255,255,255,0.02)}
 .iem-row{grid-template-columns:24px 52px 36px 1fr 28px}
@@ -113,6 +139,15 @@ body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--t
 
 /* Notification toast */
 .toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);padding:9px 18px;border-radius:10px;font-size:12px;font-weight:600;z-index:9999;pointer-events:none;transition:opacity 0.3s}
+@media(max-width:900px){
+  .editor-nav{order:3;width:100%;margin-left:0;overflow:auto}
+  .main{grid-template-columns:150px minmax(230px,1fr) 1px minmax(230px,1fr);overflow:auto}
+  .service-sidebar{min-height:420px}
+}
+@media(max-width:700px){
+  .main{grid-template-columns:150px minmax(300px,1fr) 1px minmax(300px,1fr)}
+  .hdr{padding:8px 12px}.hdr-right .btn{padding:5px 8px;font-size:11px}
+}
 </style>
 </head>
 <body>
@@ -121,6 +156,13 @@ body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--t
 <div class="hdr">
   <div class="hdr-left">
     <div class="app-title">RF Assign <span style="font-size:11px;font-weight:400;color:var(--text-dim)">— editor</span></div>
+    <nav class="editor-nav" aria-label="Editor sections">
+      <button class="editor-nav-btn active" data-editor-view="assignments" onclick="switchEditorView('assignments')">Assignments</button>
+      <button class="editor-nav-btn" data-editor-view="playlist" onclick="switchEditorView('playlist')">Playlist</button>
+      <button class="editor-nav-btn" data-editor-view="schedules" onclick="switchEditorView('schedules')">Schedules</button>
+      <button class="editor-nav-btn" data-editor-view="devices" onclick="switchEditorView('devices')">Devices</button>
+      <button class="editor-nav-btn" data-editor-view="settings" onclick="switchEditorView('settings')">Settings</button>
+    </nav>
     <div class="ws-pill"><div class="ws-dot" id="ws-dot"></div><span id="ws-lbl">Connecting…</span></div>
     <span id="live-svc" style="font-size:11px;color:var(--text-dim)"></span>
   </div>
@@ -435,13 +477,26 @@ body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--t
   </div>
 </div>
 
+<div class="live-banner">
+  <span class="live-banner-label">LIVE</span>
+  <span class="live-banner-text" id="editor-live-banner">Loading current service…</span>
+  <button class="btn" onclick="window.open('/display','_blank')"><i class="ti ti-external-link"></i> View board</button>
+</div>
+
 <!-- MAIN: three-column assignment grid -->
 <div class="main">
+
+  <!-- PLAYLIST SIDEBAR -->
+  <aside class="service-sidebar" aria-label="Playlist">
+    <div class="sidebar-title">PLAYLIST</div>
+    <div class="sidebar-list" id="editor-playlist-list"><div style="padding:8px 9px;font-size:11px;color:var(--text-dim)">Loading services…</div></div>
+    <button class="sidebar-add" onclick="showSaveForm('blank')"><i class="ti ti-plus"></i> Add service</button>
+  </aside>
 
   <!-- IEM PACKS -->
   <div class="col">
     <div class="col-hdr">
-      <span class="col-hdr-title"><i class="ti ti-headphones" style="font-size:10px"></i> IEM packs</span>
+      <span class="col-hdr-title"><i class="ti ti-headphones" style="font-size:10px"></i> Band / IEM assignments</span>
       <span class="col-hdr-right" id="iem-ct"></span>
     </div>
     <div class="assign-list" id="iem-list"></div>
@@ -454,7 +509,7 @@ body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--t
     <div class="col-hdr">
       <div style="display:flex;align-items:center;gap:4px">
         <button class="set-tab-btn active" id="rtab-prod" style="padding:2px 10px;font-size:9px;font-weight:800;letter-spacing:0.14em;text-transform:uppercase" onclick="setRightTab('prod')"><i class="ti ti-tool" style="font-size:10px"></i> Production crew</button>
-        <button class="set-tab-btn" id="rtab-talk" style="padding:2px 10px;font-size:9px;font-weight:800;letter-spacing:0.14em;text-transform:uppercase" onclick="setRightTab('talk')"><i class="ti ti-microphone" style="font-size:10px"></i> Mic assignments</button>
+        <button class="set-tab-btn" id="rtab-talk" style="padding:2px 10px;font-size:9px;font-weight:800;letter-spacing:0.14em;text-transform:uppercase" onclick="setRightTab('talk')"><i class="ti ti-microphone" style="font-size:10px"></i> Talking-head mics</button>
       </div>
       <div class="col-hdr-right" style="gap:8px">
         <span id="prod-ct"></span>
@@ -462,6 +517,10 @@ body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--t
       </div>
     </div>
     <div class="assign-list" id="prod-list"></div>
+    <div class="editor-stage-clock" aria-label="Stage clock preview">
+      <div class="editor-stage-clock-title">STAGE CLOCK</div>
+      <div class="editor-stage-clock-value" id="editor-clock-value">12:45</div>
+    </div>
   </div>
 
 </div>
@@ -499,6 +558,39 @@ const PCO_POS_MAP=[
 
 // ── State ──────────────────────────────────────────────────────────────────────
 let state=null, ws=null;
+const DEMO_MODE=new URLSearchParams(location.search).get('demo')==='1';
+function demoState(){
+  const names=[['Luke Alcantara','Drums',80,'01 RF','486.125'],['Ruben Mundo','Bass',65,'02 RF','486.375'],['Felipe','Guitar',35,'03 RF','487.125'],['Anna','Keys',80,'04 RF','487.375'],['Katharina','Vox 1',65,'05 RF','488.125'],['Giessy','Vox 2',null,'06 RF','488.375']];
+  const iems=Array.from({length:14},(_,i)=>{
+    const d=names[i];
+    return {id:'demo_i'+i,ch:i+1,role:d?d[1]:'',name:d?d[0]:'',photo:'',status:d?'active':'na',bat:d?d[2]:null,wwbName:d?d[3]:'',freq:d?d[4]:'',mix:''};
+  });
+  return {
+    serviceName:'Sunday Service',
+    iems,
+    mics:iems.map((c,i)=>({...c,id:'demo_m'+i})),
+    prod:[
+      {id:'demo_p1',position:'foh',role:'FOH',name:'Ruben Mundo',status:'active',photo:'',note:''},
+      {id:'demo_p2',position:'mon',role:'Monitors',name:'Felipe',status:'active',photo:'',note:''},
+      {id:'demo_p3',position:'stage',role:'Stage Manager',name:'Anna',status:'active',photo:'',note:''}
+    ],
+    talkMics:[
+      {id:'demo_t1',ch:'RF9',name:'Pastor Mike',note:'Headset after welcome',type:'Headset',status:'active',bat:80,wwbName:'RF 09',freq:'506.125',photo:''},
+      {id:'demo_t2',ch:'RF10',name:'Tim T',note:'Handheld',type:'Handheld',status:'active',bat:65,wwbName:'RF 10',freq:'506.375',photo:''},
+      {id:'demo_t3',ch:'RF11',name:'Host',note:'Pass to pastor',type:'Handheld',status:'active',bat:35,wwbName:'RF 11',freq:'507.125',photo:''},
+      {id:'demo_t4',ch:'RF12',name:'Becky Johnson',note:'TRC headset',type:'Headset',status:'active',bat:null,wwbName:'RF 12',freq:'507.375',photo:''},
+      {id:'demo_t5',ch:'RF13',name:'Backup',note:'Stage right',type:'Handheld',status:'active',bat:null,wwbName:'RF 13',freq:'508.125',photo:''}
+    ],
+    roster:names.map(d=>({name:d[0],photo:'',position:d[1],teamName:'DEMO'})),
+    view:{split:50,rightZone:'mics',clockUrl:'demo'},
+    ros:[
+      {type:'header',title:'Sunday Service'},
+      {type:'song',title:'Welcome and announcements',length:180},
+      {type:'song',title:'Worship set',length:720},
+      {type:'item',title:'Message',length:1800}
+    ]
+  };
+}
 let stagingPool=[], savedTags={};
 let poolSource='tags'; // 'tags' = library preload, 'pco' = loaded PCO roster
 let expandedRow=null; // {type,id}
@@ -519,6 +611,7 @@ function toast(msg,color='#4ade80'){
 }
 let _lastPushAt=0;
 function push(){
+  if(DEMO_MODE)return;
   _lastPushAt=Date.now();
   if(ws&&ws.readyState===WebSocket.OPEN){ws.send(JSON.stringify({type:'update',payload:state}));return;}
   // WebSocket blocked/down (some venue networks) — REST still syncs everything
@@ -580,7 +673,23 @@ function connect(){
     }
   };
 }
-connect();
+if(DEMO_MODE){
+  state=demoState();
+  stagingPool=state.roster.slice();
+  poolSource='pco';
+  playlistData=[
+    {id:'demo_live',name:'Sunday Service',createdAt:Date.now()},
+    {id:'demo_rehearsal',name:'Christmas rehearsal',createdAt:Date.now()-86400000},
+    {id:'demo_eve',name:'Christmas Eve',createdAt:Date.now()-172800000}
+  ];
+  activeServiceId='demo_live';
+  render();
+  renderEditorSidebar();
+  document.getElementById('ws-dot').className='ws-dot on';
+  document.getElementById('ws-lbl').textContent='Demo preview';
+  const live=document.getElementById('live-svc');
+  if(live)live.textContent='Demo data — read-only preview';
+}else connect();
 
 // The dropdown pool follows the live service. A service loaded from PCO
 // carries its week's roster in state.roster, so every editor (and every
@@ -1374,6 +1483,22 @@ async function applyConflictRules() {
 // ── Render ─────────────────────────────────────────────────────────────────────
 let rightTab='prod'; // which list the right editor column shows
 function setRightTab(t){rightTab=t;render();}
+function switchEditorView(view){
+  document.querySelectorAll('.editor-nav-btn').forEach(btn=>btn.classList.toggle('active',btn.dataset.editorView===view));
+  if(view==='assignments'){
+    document.querySelectorAll('.panel.open').forEach(panel=>panel.classList.remove('open'));
+    return;
+  }
+  if(view==='playlist'){togglePanel('playlist-panel');return;}
+  if(view==='schedules'){togglePanel('settings-panel');setTab('integrations');return;}
+  if(view==='devices'){
+    togglePanel('settings-panel');
+    setTab('integrations');
+    setTimeout(()=>document.getElementById('shure-list')?.scrollIntoView({block:'nearest'}),0);
+    return;
+  }
+  if(view==='settings'){togglePanel('settings-panel');setTab('integrations');}
+}
 // Never rebuild the lists while someone is typing in them — live battery
 // broadcasts arrive every ~2s and would wipe the half-typed input. The
 // pending render runs as soon as the field blurs.
@@ -1390,6 +1515,10 @@ function render(){
   _renderPending=false;
   if(!Array.isArray(state.talkMics))state.talkMics=[]; // pre-talkMics snapshots
   document.getElementById('ftr-label').textContent=state.serviceName||'RF Assign';
+  const liveBanner=document.getElementById('editor-live-banner');
+  if(liveBanner)liveBanner.textContent=(state.serviceName||'Untitled service')+' — live assignment';
+  const clockValue=document.getElementById('editor-clock-value');
+  if(clockValue)clockValue.textContent=state.view?.clockUrl?'LIVE':'12:45';
   document.getElementById('iem-ct').textContent=state.iems.filter(c=>c.status==='active').length+' active';
   const rightArr=rightTab==='talk'?state.talkMics:state.prod;
   document.getElementById('prod-ct').textContent=rightArr.filter(c=>c.status==='active').length+' active';
@@ -1450,6 +1579,8 @@ function renderList(type){
   // the talk-mic list shares the right column container with production
   const el=document.getElementById(type==='talk'?'prod-list':type+'-list');
   let html='';
+  if(type==='iem')html='<div class="table-head iem-row"><span>IEM</span><span>BAND</span><span>PHOTO</span><span>PERSON</span><span></span></div>';
+  if(type==='talk')html='<div class="table-head talk-table-head"><span>MIC</span><span>TALKING HEAD</span><span>NOTES</span><span>BATTERY</span></div>';
   if(type==='prod'){
     // Group by position with header
     const groups={},order=[];
@@ -2090,6 +2221,7 @@ function handlePlaylist(data){
   if(active){badge.textContent='Live: '+active.name;badge.style.display='inline-flex';liveSvc.textContent='● '+active.name}
   else{badge.style.display='none';liveSvc.textContent=''}
   renderPlaylistUI();
+  renderEditorSidebar();
 }
 
 async function loadPlaylistUI(){
@@ -2120,6 +2252,24 @@ function renderPlaylistUI(){
       </div>
     </div>`;
   }).join('');
+}
+
+function renderEditorSidebar(){
+  const el=document.getElementById('editor-playlist-list');
+  if(!el)return;
+  if(!playlistData.length){el.innerHTML='<div style="padding:8px 9px;font-size:11px;color:var(--text-dim)">No services saved yet.</div>';return;}
+  el.innerHTML=playlistData.map(svc=>{
+    const isLive=svc.id===activeServiceId;
+    const date=svc.createdAt?new Date(svc.createdAt).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}):'Saved service';
+    return `<button class="sidebar-item ${isLive?'live':''}" type="button" data-service-id="${esc(svc.id)}" title="Preview ${esc(svc.name)}">
+      <span class="sidebar-item-title">${isLive?'<span class="sidebar-dot"></span>':''}<span>${esc(svc.name||'Untitled service')}</span></span>
+      <span class="sidebar-item-meta">${isLive?'Live · ':''}${esc(date)}</span>
+    </button>`;
+  }).join('');
+  el.querySelectorAll('[data-service-id]').forEach(btn=>btn.addEventListener('click',()=>{
+    if(DEMO_MODE){toast('Demo preview is read-only','#7eb8f5');return;}
+    previewSvc(btn.dataset.serviceId);
+  }));
 }
 
 let _saveMode = 'current';
