@@ -165,7 +165,6 @@ body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--t
     <nav class="editor-nav" aria-label="Editor sections">
       <button class="editor-nav-btn active" data-editor-view="assignments" onclick="switchEditorView('assignments')">Assignments</button>
       <button class="editor-nav-btn" data-editor-view="playlist" onclick="switchEditorView('playlist')">Playlist</button>
-      <button class="editor-nav-btn" data-editor-view="schedules" onclick="switchEditorView('schedules')">Schedules</button>
       <button class="editor-nav-btn" data-editor-view="devices" onclick="switchEditorView('devices')">Devices</button>
       <button class="editor-nav-btn" data-editor-view="settings" onclick="switchEditorView('settings')">Settings</button>
     </nav>
@@ -227,6 +226,16 @@ body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--t
     <button class="btn" onclick="hideSaveForm()">Cancel</button>
   </div>
   <div id="pl-list"><div style="font-size:12px;color:var(--text-dim)">No services saved yet.</div></div>
+  <!-- Automatic weekly pulls (schedules live with the playlist they fill) -->
+      <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border)">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+          <div style="font-size:11px;font-weight:800;letter-spacing:0.1em;text-transform:uppercase;color:var(--text-mid)">Automatic weekly pulls</div>
+          <button class="btn" style="padding:3px 8px;font-size:11px" onclick="addAutoPull()"><i class="ti ti-plus"></i> Add schedule</button>
+        </div>
+        <div style="font-size:11px;color:var(--text-dim);margin-bottom:10px">Each schedule pulls the next upcoming plan for its own service type on its own rhythm — every week, or a specific week of the month ("1st of month" + Tuesday = the first Tuesday). It saves each event to the playlist with its service type and date. The live board stays untouched; use Go live in the playlist when ready. Repeated pulls refresh that same saved event unless it is already live. If the Mac is asleep at a scheduled time it runs as soon as the app is back up.</div>
+        <div id="ap-list" style="margin-bottom:10px"></div>
+        <button class="btn success" onclick="saveAutoPullSchedule()"><i class="ti ti-check"></i> Save schedules</button>
+      </div>
   <div id="go-live-confirm" style="display:none;margin-top:12px;padding:12px;border:1px solid rgba(34,197,94,0.35);border-radius:10px;background:rgba(34,197,94,0.07)">
     <div style="font-size:13px;font-weight:600;margin-bottom:6px">Switch display to <span id="go-live-name" style="color:#4ade80"></span>?</div>
     <div style="font-size:12px;color:var(--text-mid);margin-bottom:10px">The backstage screen will update immediately.</div>
@@ -275,16 +284,7 @@ body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--t
         </div>
       </div>
 
-      <!-- Automatic weekly pulls -->
-      <div class="set-card">
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
-          <div class="set-title" style="margin-bottom:0">Automatic weekly pulls</div>
-          <button class="btn" style="padding:3px 8px;font-size:11px" onclick="addAutoPull()"><i class="ti ti-plus"></i> Add schedule</button>
-        </div>
-        <div style="font-size:11px;color:var(--text-dim);margin-bottom:10px">Each schedule pulls the next upcoming plan for its own service type on its own rhythm — every week, or a specific week of the month ("1st of month" + Tuesday = the first Tuesday). It saves each event to the playlist with its service type and date. The live board stays untouched; use Go live in the playlist when ready. Repeated pulls refresh that same saved event unless it is already live. If the Mac is asleep at a scheduled time it runs as soon as the app is back up.</div>
-        <div id="ap-list" style="margin-bottom:10px"></div>
-        <button class="btn success" onclick="saveAutoPullSchedule()"><i class="ti ti-check"></i> Save schedules</button>
-      </div>
+
 
       
       </div>
@@ -1556,7 +1556,6 @@ function switchEditorView(view){
     return;
   }
   if(view==='playlist'){ensureOpen('playlist-panel');return;}
-  if(view==='schedules'){ensureOpen('settings-panel');setTab('integrations');syncEditorNav();return;}
   if(view==='devices'){
     ensureOpen('settings-panel');
     setTab('integrations');
@@ -2042,7 +2041,7 @@ function togglePanel(id){
     if(pid===id) el.classList.toggle('open');
     else el.classList.remove('open');
   });
-  if(id==='playlist-panel'&&document.getElementById('playlist-panel').classList.contains('open'))loadPlaylistUI();
+  if(id==='playlist-panel'&&document.getElementById('playlist-panel').classList.contains('open')){loadPlaylistUI();loadAutoPullPanel();}
   if(id==='pco-load-panel'&&document.getElementById('pco-load-panel').classList.contains('open'))fetchPCOServices();
   if(id==='settings-panel'&&document.getElementById('settings-panel').classList.contains('open')){
     checkPCOAuth(); loadTags(); loadPeoplePanel(); loadRulesPanel(); loadSettingsPanel(); renderPositionConfig(); loadShurePanel(); syncBoardViewControls(); loadAutoPullPanel();
@@ -2053,7 +2052,7 @@ function togglePanel(id){
 // Keep the top nav highlight in step with whichever panel is actually open —
 // panels can also be opened/closed from header buttons, not just the nav.
 function syncEditorNav(){
-  const settingsViews=['schedules','devices','settings'];
+  const settingsViews=['devices','settings'];
   let view='assignments';
   if(document.getElementById('playlist-panel')?.classList.contains('open')) view='playlist';
   else if(document.getElementById('settings-panel')?.classList.contains('open')){
