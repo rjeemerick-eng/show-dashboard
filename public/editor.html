@@ -65,6 +65,12 @@ body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--t
 .sidebar-item-title span:last-child{overflow:hidden;text-overflow:ellipsis}
 .sidebar-item-meta{margin-top:3px;font-size:9px;color:var(--text-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sidebar-dot{width:6px;height:6px;border-radius:50%;background:var(--green);flex-shrink:0}
+.sidebar-item-row{position:relative}
+.sidebar-del{position:absolute;top:6px;right:6px;display:none;width:18px;height:18px;align-items:center;justify-content:center;border:1px solid rgba(239,68,68,0.4);border-radius:5px;background:rgba(239,68,68,0.12);color:#f87171;font-size:11px;line-height:1;cursor:pointer;padding:0}
+.sidebar-item-row:hover .sidebar-del{display:flex}
+.sidebar-add-form{display:none;margin:8px 4px 0;gap:5px}
+.sidebar-add-form input{flex:1;min-width:0;padding:6px 8px;border:1px solid var(--border-mid);border-radius:6px;background:var(--s2);color:var(--text);font:500 11px inherit}
+.sidebar-add-form button{padding:6px 9px;border:none;border-radius:6px;background:var(--green,#22c55e);color:#04170b;font:600 10px inherit;cursor:pointer}
 .sidebar-add{margin:8px 4px 0;padding:6px 8px;border:1px solid var(--border-mid);border-radius:6px;background:transparent;color:var(--text-mid);font:500 10px inherit;cursor:pointer}
 .sidebar-add:hover{background:var(--s2);color:var(--text)}
 .col-div{background:var(--border-mid)}
@@ -490,7 +496,12 @@ body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--t
   <aside class="service-sidebar" aria-label="Playlist">
     <div class="sidebar-title">PLAYLIST</div>
     <div class="sidebar-list" id="editor-playlist-list"><div style="padding:8px 9px;font-size:11px;color:var(--text-dim)">Loading services…</div></div>
-    <button class="sidebar-add" onclick="showSaveForm('blank')"><i class="ti ti-plus"></i> Add service</button>
+    <div class="sidebar-add-form" id="sidebar-add-form">
+      <input type="text" id="sidebar-add-name" placeholder="Service name…"
+        onkeydown="if(event.key==='Enter')sidebarAddService();if(event.key==='Escape')toggleSidebarAdd(false)">
+      <button onclick="sidebarAddService()">Add</button>
+    </div>
+    <button class="sidebar-add" id="sidebar-add-btn" onclick="toggleSidebarAdd()"><i class="ti ti-plus"></i> Add service</button>
   </aside>
 
   <!-- IEM PACKS -->
@@ -2298,15 +2309,39 @@ function renderEditorSidebar(){
   el.innerHTML=playlistData.map(svc=>{
     const isLive=svc.id===activeServiceId;
     const date=svc.createdAt?new Date(svc.createdAt).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}):'Saved service';
-    return `<button class="sidebar-item ${isLive?'live':''}" type="button" data-service-id="${esc(svc.id)}" title="Preview ${esc(svc.name)}">
-      <span class="sidebar-item-title">${isLive?'<span class="sidebar-dot"></span>':''}<span>${esc(svc.name||'Untitled service')}</span></span>
-      <span class="sidebar-item-meta">${isLive?'Live · ':''}${esc(date)}</span>
-    </button>`;
+    return `<div class="sidebar-item-row">
+      <button class="sidebar-item ${isLive?'live':''}" type="button" data-service-id="${esc(svc.id)}" title="Preview ${esc(svc.name)}">
+        <span class="sidebar-item-title">${isLive?'<span class="sidebar-dot"></span>':''}<span>${esc(svc.name||'Untitled service')}</span></span>
+        <span class="sidebar-item-meta">${isLive?'Live · ':''}${esc(date)}</span>
+      </button>
+      ${isLive?'':`<button class="sidebar-del" type="button" data-del-id="${esc(svc.id)}" title="Delete ${esc(svc.name)}">×</button>`}
+    </div>`;
   }).join('');
   el.querySelectorAll('[data-service-id]').forEach(btn=>btn.addEventListener('click',()=>{
     if(DEMO_MODE){toast('Demo preview is read-only','#7eb8f5');return;}
     previewSvc(btn.dataset.serviceId);
   }));
+  el.querySelectorAll('[data-del-id]').forEach(btn=>btn.addEventListener('click',(e)=>{
+    e.stopPropagation();
+    if(DEMO_MODE){toast('Demo preview is read-only','#7eb8f5');return;}
+    deleteSvc(btn.dataset.delId);
+  }));
+}
+
+function toggleSidebarAdd(show){
+  const form=document.getElementById('sidebar-add-form');
+  const open = show!==undefined ? show : form.style.display!=='flex';
+  form.style.display = open ? 'flex' : 'none';
+  if(open) setTimeout(()=>document.getElementById('sidebar-add-name').focus(),30);
+}
+async function sidebarAddService(){
+  if(DEMO_MODE){toast('Demo preview is read-only','#7eb8f5');return;}
+  const input=document.getElementById('sidebar-add-name');
+  const name=input.value.trim();
+  if(!name)return;
+  input.value='';
+  toggleSidebarAdd(false);
+  await newBlankService(name);
 }
 
 let _saveMode = 'current';
