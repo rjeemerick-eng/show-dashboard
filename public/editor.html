@@ -40,6 +40,9 @@ body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--t
 /* Panel strip (slides down) */
 .panel{display:none;background:var(--s2);border-bottom:1px solid var(--border-mid);padding:16px 20px;flex-shrink:0;max-height:60vh;overflow-y:auto}
 .panel.open{display:block}
+/* Playlist and Settings act as pages: workspace hides, panel takes the room */
+body.page-open .live-banner,body.page-open .main{display:none}
+body.page-open .panel.open{flex:1;max-height:none}
 .panel-title{font-size:13px;font-weight:600;margin-bottom:12px}
 .pf label{font-size:11px;color:var(--text-mid);display:block;margin-bottom:3px}
 .pf input,.pf select{width:100%;padding:6px 9px;border:1px solid var(--border-mid);border-radius:var(--radius);background:var(--s3);color:var(--text);font-size:12px;font-family:inherit}
@@ -1542,6 +1545,7 @@ function switchEditorView(view){
   };
   if(view==='assignments'){
     document.querySelectorAll('.panel.open').forEach(panel=>panel.classList.remove('open'));
+    document.body.classList.remove('page-open');
     syncEditorNav();
     return;
   }
@@ -2035,6 +2039,8 @@ function togglePanel(id){
   if(id==='settings-panel'&&document.getElementById('settings-panel').classList.contains('open')){
     checkPCOAuth(); loadTags(); loadPeoplePanel(); loadRulesPanel(); loadSettingsPanel(); renderPositionConfig(); loadShurePanel(); syncBoardViewControls(); loadAutoPullPanel();
   }
+  const pageOpen = ['playlist-panel','settings-panel'].some(pid=>document.getElementById(pid)?.classList.contains('open'));
+  document.body.classList.toggle('page-open', pageOpen);
   syncEditorNav();
 }
 
