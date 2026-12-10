@@ -177,6 +177,11 @@ body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--t
     <button class="btn" onclick="togglePanel('playlist-panel')"><i class="ti ti-playlist"></i> Services</button>
     <button class="btn" onclick="window.open('/display','_blank')"><i class="ti ti-external-link"></i> Display</button>
     <button class="btn" onclick="exportPDF()"><i class="ti ti-file-type-pdf"></i> Export PDF</button>
+    <div style="display:flex;align-items:center;gap:2px;border:1px solid var(--border-mid);border-radius:var(--radius);background:var(--s2);padding:2px">
+      <button onclick="bumpZoom(-10)" title="Smaller" style="width:24px;height:24px;border:none;border-radius:5px;background:transparent;color:var(--text-mid);cursor:pointer;font-size:14px;font-family:inherit">−</button>
+      <button onclick="resetZoom()" id="zoom-lbl" title="Reset to 100%" style="min-width:40px;height:24px;border:none;border-radius:5px;background:transparent;color:var(--text-mid);cursor:pointer;font-size:10.5px;font-weight:600;font-variant-numeric:tabular-nums;font-family:inherit">100%</button>
+      <button onclick="bumpZoom(10)" title="Larger" style="width:24px;height:24px;border:none;border-radius:5px;background:transparent;color:var(--text-mid);cursor:pointer;font-size:14px;font-family:inherit">+</button>
+    </div>
     <button class="btn" onclick="togglePanel('settings-panel')"><i class="ti ti-settings"></i> Settings</button>
   </div>
 </div>
@@ -323,9 +328,9 @@ body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--t
         </div>
       </div>
       <div class="pf" style="margin-top:12px">
-        <label>Stage clock URL — embeds in the bottom-right of the board</label>
+        <label>Stage clock URL — embeds on the board and in the editor (StageClock display link works here)</label>
         <div style="display:flex;gap:8px">
-          <input type="text" id="view-clock-url" placeholder="e.g. https://stagetimer.io/r/ABCD/ or http://192.168.1.20:8080" style="flex:1">
+          <input type="text" id="view-clock-url" placeholder="e.g. http://stageclock-mac.local:4000/display or https://stagetimer.io/r/ABCD/" style="flex:1">
           <button class="btn success" onclick="applyClockUrl()"><i class="ti ti-clock"></i> Apply</button>
           <button class="btn" onclick="document.getElementById('view-clock-url').value='';applyClockUrl()">Clear</button>
         </div>
@@ -528,9 +533,9 @@ body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--t
       </div>
     </div>
     <div class="assign-list" id="prod-list"></div>
-    <div class="editor-stage-clock" aria-label="Stage clock preview">
+    <div class="editor-stage-clock" aria-label="Stage clock" id="editor-clock-card">
       <div class="editor-stage-clock-title">STAGE CLOCK</div>
-      <div class="editor-stage-clock-value" id="editor-clock-value">12:45</div>
+      <div id="editor-clock-zone"></div>
     </div>
   </div>
 
@@ -570,6 +575,24 @@ const PCO_POS_MAP=[
 // ── State ──────────────────────────────────────────────────────────────────────
 let state=null, ws=null;
 const DEMO_MODE=new URLSearchParams(location.search).get('demo')==='1';
+
+// ── UI scale (per machine) ──────────────────────────────────────────────────────
+let uiZoom=100;
+try{ uiZoom=Math.min(150,Math.max(70,parseInt(localStorage.getItem('ui-zoom'))||100)); }catch(e){}
+function applyZoom(){
+  document.body.style.zoom=uiZoom+'%';
+  const l=document.getElementById('zoom-lbl'); if(l)l.textContent=uiZoom+'%';
+  try{ localStorage.setItem('ui-zoom',String(uiZoom)); }catch(e){}
+}
+function bumpZoom(d){ uiZoom=Math.min(150,Math.max(70,uiZoom+d)); applyZoom(); }
+function resetZoom(){ uiZoom=100; applyZoom(); }
+document.addEventListener('DOMContentLoaded',applyZoom);
+document.addEventListener('keydown',e=>{
+  if(!(e.metaKey||e.ctrlKey))return;
+  if(e.key==='='||e.key==='+'){e.preventDefault();bumpZoom(10);}
+  else if(e.key==='-'){e.preventDefault();bumpZoom(-10);}
+  else if(e.key==='0'){e.preventDefault();resetZoom();}
+});
 function demoState(){
   const names=[['Marcus Webb','Drums',80,'01 RF','486.125'],['Felix Grant','Bass',65,'02 RF','486.375'],['Nina Okafor','Guitar',35,'03 RF','487.125'],['Theo Ramirez','Keys',80,'04 RF','487.375'],['Ivy Castellanos','Vox 1',65,'05 RF','488.125'],['Sasha Bellamy','Vox 2',null,'06 RF','488.375']];
   const iems=Array.from({length:14},(_,i)=>{
@@ -1033,6 +1056,12 @@ function slotOpts(sel) {
   return o;
 }
 let shureLive = {};
+let shureOpen = new Set(); // which receiver cards are expanded (collapsed by default)
+function toggleShureCard(id){
+  if (shureOpen.has(id)) shureOpen.delete(id); else shureOpen.add(id);
+  renderShureList();
+  refreshShureStatus();
+}
 function renderShureList() {
   const el = document.getElementById('shure-list'); if (!el) return;
   if (!shureDevs.length) { el.innerHTML = '<div style="font-size:12px;color:var(--text-dim)">No receivers added.</div>'; return; }
@@ -1057,16 +1086,21 @@ function renderShureList() {
         </select>`;
     const dockNote = isDock ? '<div style="font-size:11px;color:var(--text-dim)">Charging dock — no stage channels to map.</div>'
       : d.kind==='iem-tx' ? '<div style="font-size:10px;color:var(--text-dim);margin-top:2px">IEM transmitter — feeds channel names &amp; frequency to mapped slots (packs can\'t report battery).</div>' : '';
+    const open = shureOpen.has(d.id);
+    const mapped = (d.channels||[]).length;
+    const summary = isDock ? 'Charging dock' : (mapped ? `${mapped} of ${chN} mapped` : 'Not mapped');
     return `<div style="background:var(--s3);border:1px solid var(--border-mid);border-radius:8px;padding:10px">
-      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+      <div style="display:flex;align-items:center;gap:8px${open?';margin-bottom:8px':''}">
+        <button onclick="toggleShureCard('${esc(d.id)}')" title="${open?'Collapse':'Expand'}" style="width:20px;height:20px;border:none;border-radius:5px;background:transparent;color:var(--text-dim);cursor:pointer;font-size:10px;padding:0;flex-shrink:0;transform:rotate(${open?90:0}deg);transition:transform .15s">▶</button>
         <span id="shure-dot-${d.id}" style="width:7px;height:7px;border-radius:50%;background:#555;flex-shrink:0"></span>
         <input type="text" value="${esc(d.ip||'')}" placeholder="Receiver IP e.g. 192.168.1.50" onchange="shureDevs[${di}].ip=this.value.trim()"
           style="flex:1;padding:5px 9px;border:1px solid var(--border-mid);border-radius:6px;background:var(--s2);color:var(--text);font-size:12px;font-family:inherit">
+        ${open?'':'<span style="font-size:10px;color:var(--text-dim);white-space:nowrap">'+summary+'</span>'}
         ${modelBadge}
-        ${typeSel}
+        ${open?typeSel:''}
         <button onclick="shureDevs.splice(${di},1);renderShureList()" style="padding:3px 8px;border-radius:5px;border:1px solid rgba(239,68,68,0.4);background:rgba(239,68,68,0.1);color:#f87171;cursor:pointer;font-size:11px">×</button>
       </div>
-      ${chRows}${dockNote}
+      ${open?chRows+dockNote:''}
     </div>`;
   }).join('');
 }
@@ -1080,6 +1114,7 @@ function setShureMap(di, ch, val) {
 }
 function addShureDevice() {
   shureDevs.push({ id:'shure_'+Date.now(), ip:'', port:2202, type:'ulxd', channels:[] });
+  shureOpen.add(shureDevs[shureDevs.length-1].id);
   renderShureList();
 }
 
@@ -1549,8 +1584,7 @@ function render(){
   document.getElementById('ftr-label').textContent=state.serviceName||'RF Assign';
   const liveBanner=document.getElementById('editor-live-banner');
   if(liveBanner)liveBanner.textContent=(state.serviceName||'Untitled service')+' — live assignment';
-  const clockValue=document.getElementById('editor-clock-value');
-  if(clockValue)clockValue.textContent=state.view?.clockUrl?'LIVE':'12:45';
+  ensureEditorClock(state.view);
   document.getElementById('iem-ct').textContent=state.iems.filter(c=>c.status==='active').length+' active';
   const rightArr=rightTab==='talk'?state.talkMics:state.prod;
   document.getElementById('prod-ct').textContent=rightArr.filter(c=>c.status==='active').length+' active';
@@ -1939,6 +1973,34 @@ function deleteTalk(id){
 }
 
 // ── Panel toggle ───────────────────────────────────────────────────────────────
+// Editor stage-clock embed — only touch the iframe when the URL changes,
+// otherwise every state broadcast would reload the clock
+let _edClockUrl=null;
+function ensureEditorClock(v){
+  const zone=document.getElementById('editor-clock-zone');
+  if(!zone)return;
+  let url=((v&&v.clockUrl)||'').trim();
+  if(DEMO_MODE&&url==='demo'){
+    if(_edClockUrl===url)return;
+    _edClockUrl=url;
+    zone.innerHTML='<div class="editor-stage-clock-value">12:45</div>';
+    return;
+  }
+  if(url&&!/^https?:\/\//i.test(url))url='';
+  if(url===_edClockUrl)return;
+  _edClockUrl=url;
+  zone.innerHTML='';
+  if(url){
+    const f=document.createElement('iframe');
+    f.src=url;
+    f.setAttribute('allow','autoplay');
+    f.style.cssText='width:100%;height:120px;border:0;display:block;background:transparent;border-radius:5px;margin-top:6px';
+    zone.appendChild(f);
+  } else {
+    zone.innerHTML='<div style="margin-top:6px;font-size:11px;color:var(--text-dim)">No clock connected — set your StageClock display link in <a href="#" onclick="togglePanel(\'settings-panel\');setTab(\'board\');return false" style="color:var(--blue,#378ADD)">Settings → Board</a>.</div>';
+  }
+}
+
 function setBoardView(key, val){
   state.view = state.view || { split: 50, rightZone: 'crew' };
   state.view[key] = val;
