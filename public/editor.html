@@ -27,7 +27,7 @@ body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--t
 .ws-dot.on{background:var(--green)}.ws-dot.err{background:var(--red)}.ws-dot.warn{background:var(--amber)}
 .hdr-right{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .editor-nav{display:flex;align-items:center;gap:2px;margin-left:4px}
-.editor-nav-btn{border:0;border-bottom:2px solid transparent;background:transparent;color:var(--text-mid);padding:7px 9px 6px;font:600 10px/1 'Inter',system-ui,sans-serif;cursor:pointer}
+.editor-nav-btn{border:0;border-bottom:2px solid transparent;background:transparent;color:var(--text-mid);padding:8px 11px 7px;font:600 11px/1 'Inter',system-ui,sans-serif;letter-spacing:0.02em;cursor:pointer}
 .editor-nav-btn:hover{color:var(--text)}
 .editor-nav-btn.active{border-bottom-color:var(--green);color:var(--text)}
 .btn{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:var(--radius);border:1px solid var(--border-mid);background:var(--s2);color:var(--text);cursor:pointer;font-size:12px;font-family:inherit;font-weight:500}
@@ -165,7 +165,6 @@ body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--t
     <nav class="editor-nav" aria-label="Editor sections">
       <button class="editor-nav-btn active" data-editor-view="assignments" onclick="switchEditorView('assignments')">Assignments</button>
       <button class="editor-nav-btn" data-editor-view="playlist" onclick="switchEditorView('playlist')">Playlist</button>
-      <button class="editor-nav-btn" data-editor-view="devices" onclick="switchEditorView('devices')">Devices</button>
       <button class="editor-nav-btn" data-editor-view="settings" onclick="switchEditorView('settings')">Settings</button>
     </nav>
     <div class="ws-pill"><div class="ws-dot" id="ws-dot"></div><span id="ws-lbl">Connecting…</span></div>
@@ -173,15 +172,12 @@ body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--t
   </div>
   <div class="hdr-right">
     <button class="btn" id="pco-load-btn" style="display:none" onclick="togglePanel('pco-load-panel')"><i class="ti ti-cloud-download"></i> Load from PCO</button>
-    <button class="btn" onclick="togglePanel('playlist-panel')"><i class="ti ti-playlist"></i> Services</button>
-    <button class="btn" onclick="window.open('/display','_blank')"><i class="ti ti-external-link"></i> Display</button>
     <button class="btn" onclick="exportPDF()"><i class="ti ti-file-type-pdf"></i> Export PDF</button>
     <div style="display:flex;align-items:center;gap:2px;border:1px solid var(--border-mid);border-radius:var(--radius);background:var(--s2);padding:2px">
       <button onclick="bumpZoom(-10)" title="Smaller" style="width:24px;height:24px;border:none;border-radius:5px;background:transparent;color:var(--text-mid);cursor:pointer;font-size:14px;font-family:inherit">−</button>
       <button onclick="resetZoom()" id="zoom-lbl" title="Reset to 100%" style="min-width:40px;height:24px;border:none;border-radius:5px;background:transparent;color:var(--text-mid);cursor:pointer;font-size:10.5px;font-weight:600;font-variant-numeric:tabular-nums;font-family:inherit">100%</button>
       <button onclick="bumpZoom(10)" title="Larger" style="width:24px;height:24px;border:none;border-radius:5px;background:transparent;color:var(--text-mid);cursor:pointer;font-size:14px;font-family:inherit">+</button>
     </div>
-    <button class="btn" onclick="togglePanel('settings-panel')"><i class="ti ti-settings"></i> Settings</button>
   </div>
 </div>
 
@@ -1556,13 +1552,6 @@ function switchEditorView(view){
     return;
   }
   if(view==='playlist'){ensureOpen('playlist-panel');return;}
-  if(view==='devices'){
-    ensureOpen('settings-panel');
-    setTab('integrations');
-    syncEditorNav();
-    setTimeout(()=>document.getElementById('shure-list')?.scrollIntoView({block:'nearest'}),0);
-    return;
-  }
   if(view==='settings'){ensureOpen('settings-panel');setTab('integrations');syncEditorNav();}
 }
 // Never rebuild the lists while someone is typing in them — live battery
@@ -2052,7 +2041,7 @@ function togglePanel(id){
 // Keep the top nav highlight in step with whichever panel is actually open —
 // panels can also be opened/closed from header buttons, not just the nav.
 function syncEditorNav(){
-  const settingsViews=['devices','settings'];
+  const settingsViews=['settings'];
   let view='assignments';
   if(document.getElementById('playlist-panel')?.classList.contains('open')) view='playlist';
   else if(document.getElementById('settings-panel')?.classList.contains('open')){
