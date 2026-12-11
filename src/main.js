@@ -101,7 +101,7 @@ function createTray() {
       { label: 'Editor',  click: function() { shell.openExternal('http://localhost:' + SERVER_PORT + '/edit'); } }
     ]},
     { type: 'separator' },
-    { label: 'Check for Updates', click: function() { autoUpdater.checkForUpdates(); } },
+    { label: 'Check for Updates', click: function() { safeCheck(); } },
     { type: 'separator' },
     { label: 'Quit', click: function() { app.quit(); } }
   ]));
@@ -127,15 +127,24 @@ function setupAutoUpdater() {
     repo: 'show-dashboard'
   });
 
-  autoUpdater.checkForUpdates();
+  // Never start a new check while a download is in flight or an install is
+  // staged: a second checkForUpdates() cancels Squirrel's staging proxy
+  // mid-install, so "Restart & install" quits with nothing staged and the
+  // app does not come back (hit live on 2026-12-10, v1.0.77 -> 1.2.0).
+  var updateBusy = false;
+  function safeCheck() {
+    if (updateBusy) { console.log('[Updater] Check skipped — update in progress'); return; }
+    autoUpdater.checkForUpdates();
+  }
+  safeCheck();
   // Hourly, not every 60s — GitHub rate-limits unauthenticated requests and a
   // once-a-minute check trips it, surfacing as "Error checking for updates".
-  setInterval(function() { autoUpdater.checkForUpdates(); }, 60 * 60 * 1000);
+  setInterval(safeCheck, 60 * 60 * 1000);
   var updateDownloaded = false;
   setInterval(function() {
     if (global.triggerUpdateCheck) {
       global.triggerUpdateCheck = false;
-      autoUpdater.checkForUpdates();
+      safeCheck();
     }
     if (global.triggerInstall) {
       global.triggerInstall = false;
@@ -164,6 +173,7 @@ function setupAutoUpdater() {
   });
 
   autoUpdater.on('update-available', function(info) {
+    updateBusy = true;
     console.log('[Updater] Update available:', info.version);
     inject(
       '(function(){' +
@@ -235,10 +245,12 @@ function setupAutoUpdater() {
   });
 
   autoUpdater.on('update-not-available', function() {
+    updateBusy = false;
     console.log('[Updater] Up to date');
   });
 
   autoUpdater.on('error', function(err) {
+    updateBusy = false;
     console.error('[Updater] Error:', err.message);
   });
 }
