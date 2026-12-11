@@ -58,13 +58,17 @@ body.page-open .panel.open{flex:1;max-height:none}
 .live-banner-label{font-size:10px;font-weight:800;letter-spacing:.1em;color:var(--onair)}
 .live-banner-text{font-weight:600;color:var(--text)}
 .live-banner .btn{margin-left:auto;padding:4px 9px;font-size:10px}
-.main{flex:1;overflow:hidden;display:grid;grid-template-columns:190px minmax(260px,1fr) 1px minmax(260px,1fr);gap:10px;padding:10px 12px 0;min-height:0}
+.main{flex:1;overflow:hidden;display:grid;grid-template-columns:212px minmax(260px,1fr) 1px minmax(260px,1fr);gap:10px;padding:10px 12px 0;min-height:0}
 .service-sidebar{display:flex;flex-direction:column;min-height:0;padding:7px 4px 10px;background:var(--surface);border:1px solid var(--border);border-radius:8px;overflow:hidden}
 .sidebar-title{padding:3px 9px 9px;font-size:9px;font-weight:800;letter-spacing:.14em;color:var(--text-dim)}
 .sidebar-list{flex:1;min-height:0;overflow:auto;padding:0 4px}
 .sidebar-item{display:block;width:100%;margin-bottom:5px;padding:8px 9px;border:1px solid transparent;border-radius:7px;background:transparent;color:var(--text);text-align:left;cursor:pointer;font:inherit}
-.sidebar-item:hover{background:var(--s2);border-color:var(--border-mid)}
-.sidebar-item.live{background:#141414;border-color:rgba(255,196,0,.45)}
+.sidebar-item:hover{background:var(--s2)}
+.sidebar-item.live{background:#141414;border-color:transparent;border-left:3px solid var(--accent);border-radius:0 7px 7px 0}
+.sidebar-item.live .sidebar-item-title{color:var(--accent)}
+.side-act{display:flex;align-items:center;text-align:left;padding:7px 9px;border:none;border-radius:6px;background:transparent;color:var(--text-mid);font:600 12px Inter,sans-serif;cursor:pointer}
+.side-act:hover{background:var(--s2);color:var(--text)}
+.side-act.accent{color:var(--accent)}
 .sidebar-item-title{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sidebar-item-title span:last-child{overflow:hidden;text-overflow:ellipsis}
 .sidebar-item-meta{margin-top:3px;font-size:9px;color:var(--text-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -103,9 +107,9 @@ body.page-open .panel.open{flex:1;max-height:none}
 .talk-table-head{grid-template-columns:80px 1fr 1fr 48px}
 .row-select{min-width:0;max-width:100%}
 .assign-row:hover{background:rgba(255,255,255,0.02)}
-.iem-row{grid-template-columns:24px 52px 36px 1fr 28px}
-.prod-row-grid{grid-template-columns:40px 1fr 28px}
-.mic-row{grid-template-columns:24px 52px 36px 1fr 28px}
+.iem-row{grid-template-columns:26px minmax(0,1fr) 56px 46px 26px}
+.prod-row-grid{grid-template-columns:minmax(0,1fr) 14px 26px}
+.mic-row{grid-template-columns:26px minmax(0,1fr) 56px 46px 26px}
 
 .row-ch{font-size:10px;font-weight:800;color:var(--text-dim);font-variant-numeric:tabular-nums;text-align:right}
 .row-role{font-size:11px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:var(--text-mid);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -113,6 +117,15 @@ body.page-open .panel.open{flex:1;max-height:none}
 .row-avatar img{width:100%;height:100%;object-fit:cover}
 
 .row-select{width:100%;padding:5px 8px;border:1px solid var(--border-mid);border-radius:6px;background:var(--s3);color:var(--text);font-size:12px;font-family:inherit;cursor:pointer}
+.row-name{width:100%;padding:3px 6px;margin-left:-6px;border:1px solid transparent;border-radius:6px;background:transparent;color:var(--text-dim);font-size:13.5px;font-weight:600;font-family:inherit;cursor:pointer;-webkit-appearance:none;appearance:none}
+.row-name.filled{color:#fff}
+.row-name:hover,.row-name:focus{border-color:var(--border-mid);background:var(--s2);outline:none}
+.row-desc{font-size:10.5px;color:var(--text-dim);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row-bat{font-family:var(--mono);font-size:11px;font-weight:600;text-align:right}
+.pillsw{width:44px;height:24px;border-radius:100px;background:var(--s2);border:1px solid var(--border-mid);position:relative;cursor:pointer;flex-shrink:0;padding:0}
+.pillsw .knob{position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#3a3a3a;transition:left .12s,background .12s}
+.pillsw.on{background:rgba(255,196,0,0.14);border-color:var(--accent)}
+.pillsw.on .knob{left:22px;background:var(--accent)}
 .row-select.filled{border-color:rgba(34,197,94,0.4)}
 .row-select:focus{outline:none;border-color:rgba(55,138,221,0.6)}
 
@@ -151,11 +164,11 @@ body.page-open .panel.open{flex:1;max-height:none}
 .toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);padding:9px 18px;border-radius:10px;font-size:12px;font-weight:600;z-index:9999;pointer-events:none;transition:opacity 0.3s}
 @media(max-width:900px){
   .editor-nav{order:3;width:100%;margin-left:0;overflow:auto}
-  .main{grid-template-columns:150px minmax(230px,1fr) 1px minmax(230px,1fr);overflow:auto}
+  .main{grid-template-columns:176px minmax(230px,1fr) 1px minmax(230px,1fr);overflow:auto}
   .service-sidebar{min-height:420px}
 }
 @media(max-width:700px){
-  .main{grid-template-columns:150px minmax(300px,1fr) 1px minmax(300px,1fr)}
+  .main{grid-template-columns:176px minmax(300px,1fr) 1px minmax(300px,1fr)}
   .hdr{padding:8px 12px}.hdr-right .btn{padding:5px 8px;font-size:11px}
 }
 </style>
@@ -164,24 +177,18 @@ body.page-open .panel.open{flex:1;max-height:none}
 
 <!-- HEADER -->
 <div class="hdr">
-  <div class="hdr-left">
-    <div class="app-title">RF Assign <span style="font-size:11px;font-weight:400;color:var(--text-dim)">— editor</span></div>
-    <nav class="editor-nav" aria-label="Editor sections">
-      <button class="editor-nav-btn active" data-editor-view="assignments" onclick="switchEditorView('assignments')">Assignments</button>
-      <button class="editor-nav-btn" data-editor-view="playlist" onclick="switchEditorView('playlist')">Playlist</button>
-      <button class="editor-nav-btn" data-editor-view="settings" onclick="switchEditorView('settings')">Settings</button>
-    </nav>
-    <div class="ws-pill"><div class="ws-dot" id="ws-dot"></div><span id="ws-lbl">Connecting…</span></div>
-    <span id="live-svc" style="font-size:11px;color:var(--text-dim)"></span>
+  <div style="min-width:0;margin-right:6px">
+    <div style="font-size:9px;font-weight:800;letter-spacing:0.18em;color:var(--text-dim)">RF ASSIGN — EDITOR</div>
+    <div id="band-svc" style="font-family:var(--display);font-size:21px;font-weight:700;letter-spacing:-0.01em;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">—</div>
   </div>
-  <div class="hdr-right">
-    <button class="btn" id="pco-load-btn" style="display:none" onclick="togglePanel('pco-load-panel')"><i class="ti ti-cloud-download"></i> Load from PCO</button>
-    <button class="btn" onclick="exportPDF()"><i class="ti ti-file-type-pdf"></i> Export PDF</button>
-    <div style="display:flex;align-items:center;gap:2px;border:1px solid var(--border-mid);border-radius:var(--radius);background:var(--s2);padding:2px">
-      <button onclick="bumpZoom(-10)" title="Smaller" style="width:24px;height:24px;border:none;border-radius:5px;background:transparent;color:var(--text-mid);cursor:pointer;font-size:14px;font-family:inherit">−</button>
-      <button onclick="resetZoom()" id="zoom-lbl" title="Reset to 100%" style="min-width:40px;height:24px;border:none;border-radius:5px;background:transparent;color:var(--text-mid);cursor:pointer;font-size:10.5px;font-weight:600;font-variant-numeric:tabular-nums;font-family:inherit">100%</button>
-      <button onclick="bumpZoom(10)" title="Larger" style="width:24px;height:24px;border:none;border-radius:5px;background:transparent;color:var(--text-mid);cursor:pointer;font-size:14px;font-family:inherit">+</button>
-    </div>
+  <span id="onair-chip" style="display:none;align-items:center;gap:7px;padding:5px 12px;border-radius:6px;background:rgba(255,59,48,0.1);border:1px solid rgba(255,59,48,0.4);color:var(--onair);font-size:10px;font-weight:800;letter-spacing:0.1em"><span style="width:7px;height:7px;border-radius:50%;background:var(--onair)"></span>ON AIR</span>
+  <div class="ws-pill"><div class="ws-dot" id="ws-dot"></div><span id="ws-lbl">Connecting…</span></div>
+  <span id="live-svc" style="display:none"></span>
+  <div style="flex:1"></div>
+  <div style="display:flex;align-items:center;gap:2px;border:1px solid var(--border-mid);border-radius:var(--radius);background:var(--s2);padding:2px">
+    <button onclick="bumpZoom(-10)" title="Smaller" style="width:24px;height:24px;border:none;border-radius:5px;background:transparent;color:var(--text-mid);cursor:pointer;font-size:14px;font-family:inherit">−</button>
+    <button onclick="resetZoom()" id="zoom-lbl" title="Reset to 100%" style="min-width:40px;height:24px;border:none;border-radius:5px;background:transparent;color:var(--text-mid);cursor:pointer;font-size:10.5px;font-weight:600;font-variant-numeric:tabular-nums;font-family:inherit">100%</button>
+    <button onclick="bumpZoom(10)" title="Larger" style="width:24px;height:24px;border:none;border-radius:5px;background:transparent;color:var(--text-mid);cursor:pointer;font-size:14px;font-family:inherit">+</button>
   </div>
 </div>
 
@@ -488,11 +495,6 @@ body.page-open .panel.open{flex:1;max-height:none}
   </div>
 </div>
 
-<div class="live-banner">
-  <span class="live-banner-label">● ON AIR</span>
-  <span class="live-banner-text" id="editor-live-banner">Loading current service…</span>
-  <button class="btn" onclick="window.open('/display','_blank')"><i class="ti ti-external-link"></i> View board</button>
-</div>
 
 <!-- MAIN: three-column assignment grid -->
 <div class="main">
@@ -507,6 +509,17 @@ body.page-open .panel.open{flex:1;max-height:none}
       <button onclick="sidebarAddService()">Add</button>
     </div>
     <button class="sidebar-add" id="sidebar-add-btn" onclick="toggleSidebarAdd()"><i class="ti ti-plus"></i> Add service</button>
+    <div style="height:1px;background:var(--border);margin:14px 6px 10px"></div>
+    <div class="sidebar-title">AUTOMATION</div>
+    <div id="sidebar-autopull" style="padding:0 9px;font-size:10.5px;color:var(--text-mid);line-height:1.6">—</div>
+    <button class="sidebar-add" onclick="togglePanel('playlist-panel')" style="margin-top:6px">Edit schedules</button>
+    <div style="height:1px;background:var(--border);margin:12px 6px 8px"></div>
+    <div style="display:flex;flex-direction:column;gap:1px;padding:0 4px 2px">
+      <button class="side-act" id="pco-load-btn" style="display:none" onclick="togglePanel('pco-load-panel')"><i class="ti ti-cloud-download"></i>&nbsp; Load from PCO</button>
+      <button class="side-act" onclick="exportPDF()"><i class="ti ti-file-type-pdf"></i>&nbsp; Export PDF</button>
+      <button class="side-act" onclick="window.open('/display','_blank')"><i class="ti ti-external-link"></i>&nbsp; View board</button>
+      <button class="side-act accent" onclick="togglePanel('settings-panel')"><i class="ti ti-settings"></i>&nbsp; Settings</button>
+    </div>
   </aside>
 
   <!-- IEM PACKS -->
@@ -1037,6 +1050,7 @@ function applyPositionConfig() {
 // ── Shure live battery config ──────────────────────────────────────────────────
 let shureDevs = [];
 (async function initShure(){
+  loadSidebarAutopull();
   try {
     shureDevs = await fetch('/api/shure-devices').then(r=>r.json());
     shureLive = await fetch('/api/shure-status').then(r=>r.json());
@@ -1211,6 +1225,18 @@ async function refreshShureStatus() {
   } catch(e) {}
 }
 
+async function loadSidebarAutopull(){
+  const el=document.getElementById('sidebar-autopull');
+  if(!el)return;
+  try{
+    const d=await fetch('/api/autopull').then(r=>r.json());
+    const xs=(d.schedules||[]).filter(s=>s.enabled);
+    el.innerHTML=xs.length
+      ? xs.slice(0,3).map(s=>`${esc(s.typeName||'Service')}<span style="color:var(--text-dim)"> — weekly · </span><span style="color:var(--accent)">on</span>`).join('<br>')
+      : '<span style="color:var(--text-dim)">No scheduled pulls.</span>';
+  }catch(e){el.textContent='—';}
+}
+
 async function loadConnectInfo() {
   const el = document.getElementById('connect-info');
   if (!el) return;
@@ -1290,7 +1316,8 @@ function addAutoPull(){
   renderAutoPullList();
 }
 async function saveAutoPullSchedule(){
-  if(DEMO_MODE){toast('Demo preview is read-only','#7eb8f5');return;}
+  if(DEMO_MODE){toast('Demo preview is read-only','#7eb8f5');
+  loadSidebarAutopull();return;}
   for(const s of autoPulls){
     if(s.enabled&&!s.typeId){toast('Every enabled schedule needs a service type','#f59e0b');return;}
   }
@@ -1575,8 +1602,8 @@ function render(){
   _renderPending=false;
   if(!Array.isArray(state.talkMics))state.talkMics=[]; // pre-talkMics snapshots
   document.getElementById('ftr-label').textContent=state.serviceName||'RF Assign';
-  const liveBanner=document.getElementById('editor-live-banner');
-  if(liveBanner)liveBanner.textContent=(state.serviceName||'Untitled service')+' — live assignment';
+  const bandSvc=document.getElementById('band-svc');
+  if(bandSvc)bandSvc.textContent=state.serviceName||'No service loaded';
   ensureEditorClock(state.view);
   document.getElementById('iem-ct').textContent=state.iems.filter(c=>c.status==='active').length+' active';
   const rightArr=rightTab==='talk'?state.talkMics:state.prod;
@@ -1638,7 +1665,7 @@ function renderList(type){
   // the talk-mic list shares the right column container with production
   const el=document.getElementById(type==='talk'?'prod-list':type+'-list');
   let html='';
-  if(type==='iem')html='<div class="table-head iem-row"><span>IEM</span><span>BAND</span><span>PHOTO</span><span>PERSON</span><span></span></div>';
+  if(type==='iem')html='<div class="table-head iem-row"><span>#</span><span>ASSIGNMENT</span><span style="text-align:right">BATT</span><span>ON</span><span></span></div>';
   if(type==='talk')html='<div class="table-head talk-table-head"><span>MIC</span><span>TALKING HEAD</span><span>NOTES</span><span>BATTERY</span></div>';
   if(type==='prod'){
     // Group by position with header
@@ -1657,19 +1684,16 @@ function renderList(type){
         const dotCls=p.status==='active'?'on':'off';
         const tagIcon=savedTags[p.name]?'tagged':'';
         html+=`<div class="assign-row prod-row-grid" onclick="toggleExpand('prod','${p.id}')" style="cursor:pointer;${p.hidden?'opacity:0.35':''}">
-          ${avatar(p.name,p.photo,32)}
-          <div style="display:flex;flex-direction:column;gap:3px;min-width:0">
-            <div style="font-size:11px;font-weight:700;letter-spacing:0.03em;text-transform:uppercase;color:var(--text-mid);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.role)}</div>
-            <select class="row-select${p.name?' filled':''}"
-              onclick="event.stopPropagation()"
-              onchange="assignProd('${p.id}',this.value)"
-              style="font-size:12px;padding:3px 6px;width:100%;max-height:200px">
+          <div style="min-width:0" onclick="event.stopPropagation()">
+            <select class="row-name${p.name?' filled':''}"
+              onchange="assignProd('${p.id}',this.value)">
               <option value="">— unassigned —</option>
               ${poolOptions(p.name,'prod')}
             </select>
+            <div class="row-desc">${esc(p.role)}</div>
           </div>
-          <div style="display:flex;align-items:center;gap:4px">
-            <div class="s-dot ${dotCls}"></div>
+          <div class="s-dot ${dotCls}"></div>
+          <div style="display:flex;align-items:center;justify-content:flex-end">
             ${p.name?`<button class="tag-btn ${tagIcon}" onclick="event.stopPropagation();quickTag('prod','${p.id}')" title="Save as tag"><i class="ti ti-tag"></i></button>`:'<span style="width:24px"></span>'}
           </div>
         </div>`;
@@ -1706,21 +1730,24 @@ function renderList(type){
       const isExp=expandedRow&&expandedRow.type===type&&expandedRow.id===ch.id;
       // Battery may live on the paired mic slot (wireless channels map there)
       const bat=ch.bat!=null?ch.bat:(type==='iem'?(state.mics[i]?.bat??null):null);
-      const dotCls=ch.status==='active'?'on':bat!==null&&bat<30?'warn':'off';
+      const rfLbl=ch.wwbName||ch.freq||'';
+      const batc=bat==null?'var(--text-dim)':bat<20?'var(--onair)':bat<40?'var(--amber)':'var(--green)';
+      const on=ch.status==='active';
       const tagIcon=savedTags[ch.name]?'tagged':'';
       html+=`<div class="assign-row ${type==='iem'?'iem-row':'mic-row'}" onclick="toggleExpand('${type}','${ch.id}')" style="cursor:pointer">
         <div class="row-ch">${ch.ch}</div>
-        <div class="row-role">${esc(ch.role)}</div>
-        ${avatar(ch.name,ch.photo,30)}
-        <div style="display:flex;gap:4px;align-items:center" onclick="event.stopPropagation()">
-          <select class="row-select${ch.name?' filled':''}"
-            onchange="assignSlot('${type}','${ch.id}',this.value)"
-            style="flex:1;max-height:200px">
+        <div style="min-width:0" onclick="event.stopPropagation()">
+          <select class="row-name${ch.name?' filled':''}"
+            onchange="assignSlot('${type}','${ch.id}',this.value)">
             <option value="">— unassigned —</option>
             ${poolOptions(ch.name,'iem')}
           </select>
+          <div class="row-desc">${esc(ch.role)}${rfLbl?' · '+esc(rfLbl):''}</div>
         </div>
-        <div style="display:flex;align-items:center;gap:3px">
+        <span class="row-bat" style="color:${batc}">${bat==null?'—':bat+'%'}</span>
+        <button class="pillsw${on?' on':''}" title="${on?'Active — tap for N/A':'N/A — tap for active'}"
+          onclick="event.stopPropagation();uf('${type}','${ch.id}','status','${on?'na':'active'}')"><span class="knob"></span></button>
+        <div style="display:flex;align-items:center;justify-content:flex-end">
           ${ch.name?`<button class="tag-btn ${tagIcon}" onclick="event.stopPropagation();quickTag('${type}','${ch.id}')" title="Save as tag"><i class="ti ti-tag"></i></button>`:'<span style="width:24px"></span>'}
         </div>
       </div>`;
@@ -2323,8 +2350,9 @@ function handlePlaylist(data){
   const active=playlistData.find(s=>s.id===activeServiceId);
   const badge=document.getElementById('pl-live-badge');
   const liveSvc=document.getElementById('live-svc');
-  if(active){badge.textContent='Live: '+active.name;badge.style.display='inline-flex';liveSvc.textContent='● '+active.name}
-  else{badge.style.display='none';liveSvc.textContent=''}
+  const chip=document.getElementById('onair-chip');
+  if(active){badge.textContent='Live: '+active.name;badge.style.display='inline-flex';if(liveSvc)liveSvc.textContent='● '+active.name;if(chip)chip.style.display='inline-flex';}
+  else{badge.style.display='none';if(liveSvc)liveSvc.textContent='';if(chip)chip.style.display='none';}
   renderPlaylistUI();
   renderEditorSidebar();
 }
